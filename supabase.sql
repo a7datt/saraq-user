@@ -2021,6 +2021,14 @@ ALTER TABLE public.agent_commissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.agents_directory ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.discount_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.identity_verifications ENABLE ROW LEVEL SECURITY;
+-- ranks / rank_categories: السيرفر فقط (service_role) — لا وصول عبر المفتاح العام
+ALTER TABLE public.ranks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rank_categories ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS service_role_all_ranks ON public.ranks;
+CREATE POLICY service_role_all_ranks ON public.ranks AS PERMISSIVE FOR ALL TO public USING ((( SELECT auth.role() AS role) = 'service_role'::text)) WITH CHECK ((( SELECT auth.role() AS role) = 'service_role'::text));
+DROP POLICY IF EXISTS service_role_all_rank_categories ON public.rank_categories;
+CREATE POLICY service_role_all_rank_categories ON public.rank_categories AS PERMISSIVE FOR ALL TO public USING ((( SELECT auth.role() AS role) = 'service_role'::text)) WITH CHECK ((( SELECT auth.role() AS role) = 'service_role'::text));
+REVOKE ALL ON public.mv_leaderboard_activity, public.mv_leaderboard_referral, public.mv_leaderboard_topup, public.mv_top_purchased_products FROM anon, authenticated;
 
 -- =====================================================================
 -- نهاية الملف — 46 جدول + 5 دوال مساعدة + 4 Materialized Views + RLS كاملة
