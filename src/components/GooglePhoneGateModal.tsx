@@ -74,7 +74,7 @@ const GooglePhoneGateModal: React.FC<GooglePhoneGateModalProps> = ({ pending, on
           <ShieldCheck size={26} className="text-brand" />
         </div>
 
-        <h2 className="text-center text-base font-extrabold text-gray-800 dark:text-white mb-1">
+        <h2 className="text-center text-base font-extrabold text-gray-800 dark:text-white mb-1 clr-title">
           خطوة أخيرة قبل الدخول
         </h2>
         <p className="text-center text-xs text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">

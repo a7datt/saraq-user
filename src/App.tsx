@@ -2354,7 +2354,7 @@ export default function App() {
         {user && (
           <div className="relative flex items-center select-none">
             <span
-              className={`font-bold cursor-pointer ${theme.textDark}`}
+              className={`font-bold cursor-pointer clr-balance ${theme.textDark}`}
               onMouseDown={() => { if (currency !== "USD") setShowRateTooltip(true); }}
               onMouseUp={() => setShowRateTooltip(false)}
               onMouseLeave={() => setShowRateTooltip(false)}
@@ -2850,7 +2850,7 @@ export default function App() {
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                         <span className="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">#{user.id}</span>
                         <span className="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                          <Wallet size={9} /> {user.balance?.toFixed(3) ?? "0.00"} $
+                          <Wallet size={9} /> <span dir="ltr">{fmtPrice(Number(user.balance) || 0)}</span>
                         </span>
                       </div>
                     </div>
@@ -3139,7 +3139,7 @@ export default function App() {
                     {view.type === "active_sessions" && <ActiveSessionsPage user={user} theme={theme} setView={setView} />}
                     {view.type === "sessions_activity" && <SessionsActivityPage user={user} theme={theme} setView={setView} />}
                     {view.type === "leaderboard" && <LeaderboardPage user={user} theme={theme} setView={setView} />}
-                    {view.type === "payments" && <PaymentsPage user={user} setView={setView} transactions={transactions} orders={orders} />}
+                    {view.type === "payments" && <PaymentsPage user={user} setView={setView} transactions={transactions} orders={orders} fmtPrice={fmtPrice} paymentMethods={paymentMethods} />}
                     {view.type === "edit_profile" && <EditProfilePage user={user} theme={theme} setView={setView} fetchUser={fetchUser} />}
                     {view.type === "profile_forgot_password" && <ForgotPasswordPage setUser={setUser} setView={setView} setActiveTab={setActiveTab} initialEmail={user?.email || ""} lockEmail backView={{ type: "edit_profile" }} />}
                     {view.type === "referral" && <ReferralPage user={user} siteSettings={siteSettings} setView={setView} />}

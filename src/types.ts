@@ -257,6 +257,8 @@ export interface StoreAppearance {
   font_size_subsub: number | null;
   font_size_prod: number | null;
   font_size_pay: number | null;
+  /** ألوان مخصصة لعناصر محددة (مفتاح العنصر → لون hex)، فارغ = لون الموقع الافتراضي */
+  element_colors?: Record<string, string> | null;
 }
 
 export interface VoucherRedeemViewProps {

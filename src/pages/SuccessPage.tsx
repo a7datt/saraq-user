@@ -68,7 +68,7 @@ const SuccessPage = ({ setView, setActiveTab, viewData, dark = false, isDarkMode
         <CheckCircle size={64} />
       </div>
       <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-2">عملية ناجحة</h2>
+        <h2 className="text-2xl font-bold text-gray-800 mb-2 clr-title">عملية ناجحة</h2>
         <p className="text-gray-400">{viewData}</p>
       </div>
       <button

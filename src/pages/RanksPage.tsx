@@ -37,7 +37,7 @@ export default function RanksPage({ user, setView, setActiveTab, rankInfo, refre
         <button onClick={() => { setActiveTab("home"); setView({ type: "main" }); }} className="p-2 bg-gray-100 rounded-full">
           <ArrowRight size={20} className="text-gray-600" />
         </button>
-        <h2 className="text-xl font-black text-gray-800">نظام الرتب</h2>
+        <h2 className="text-xl font-black text-gray-800 clr-title">نظام الرتب</h2>
       </div>
 
       {/* بطاقة الرتبة الحالية + شريط التقدم */}

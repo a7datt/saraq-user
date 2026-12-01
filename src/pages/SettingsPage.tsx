@@ -72,7 +72,7 @@ const SettingsPage = ({
       <button onClick={() => setView({ type: "main" })} className="p-2 bg-gray-100 rounded-lg text-gray-600 active:scale-90 transition-all">
         <ArrowRight size={20} />
       </button>
-      <h2 className="font-bold text-gray-800 text-lg">الإعدادات</h2>
+      <h2 className="font-bold text-gray-800 text-lg clr-title">الإعدادات</h2>
     </div>
 
     {/* التفضيلات العامة */}

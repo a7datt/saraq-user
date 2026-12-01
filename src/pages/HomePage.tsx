@@ -8,7 +8,7 @@ import { ChevronDown, Star, ChevronRight, Image as ImageIcon, LayoutGrid, Layout
 import { motion, AnimatePresence } from "motion/react";
 import { Category, Banner, Offer, SubSubCategory, Subcategory, UserData, StoreAppearance } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
-import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE, useIsMobileViewport } from "../utils/useStoreAppearance";
+import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE, useIsMobileViewport, itemGapClass } from "../utils/useStoreAppearance";
 import CategorySectionsAccordion from "../components/CategorySectionsAccordion";
 import SearchOverlay from "../components/SearchOverlay";
 import MarqueeBar from "../components/MarqueeBar";
@@ -292,7 +292,7 @@ export default function HomePage(props: HomePageProps) {
       {/* ===== CATEGORIES VIEW ===== */}
       {homeSortMode === "categories" && (
         categoriesLoading ? (
-          <div className={`grid ${catGridCls} gap-3`}>
+          <div className={`grid ${catGridCls} ${itemGapClass(appearance, "gap-3")}`}>
             {[1,2,3,4,5,6].map(i => (
               <div key={i} className="bg-gray-100 rounded-xl overflow-hidden animate-pulse">
                 <div className={`w-full ${catRatioCls} bg-gray-200`} />
@@ -316,7 +316,7 @@ export default function HomePage(props: HomePageProps) {
             <p className="text-gray-400 text-sm mt-2">لا توجد أقسام رئيسية حالياً</p>
           </div>
         ) : (
-        <div className={`grid ${catGridCls} gap-3`}>
+        <div className={`grid ${catGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {categories.map(cat => {
             const favKey = `cat_${cat.id}`;
             let longPressTimer: any = null;
@@ -371,7 +371,7 @@ export default function HomePage(props: HomePageProps) {
       {/* ===== MOST PURCHASED VIEW ===== */}
       {homeSortMode === "most_purchased" && (
         useGridLayout ? (
-        <div className={`grid ${prodGridCls} gap-3`}>
+        <div className={`grid ${prodGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {mostPurchasedLoading ? (
             [1,2,3,4,5,6,7,8,9].map(i => (
               <div key={i} className="bg-gray-100 rounded-xl overflow-hidden animate-pulse">
@@ -433,7 +433,7 @@ export default function HomePage(props: HomePageProps) {
               </div>
               <div className="w-full px-1 py-1.5">
                 <p className="font-bold text-gray-700 text-[10px] text-center leading-tight truncate text-prod-name">{prod.name}</p>
-                <p className={`${prod.available === false ? 'text-gray-400' : theme.text} text-[10px] text-center font-bold`}>{fmtPrice(parseFloat(prod.price || 0))}</p>
+                <p className={`${prod.available === false ? 'text-gray-400' : theme.text} text-[10px] text-center font-bold clr-price`}>{fmtPrice(parseFloat(prod.price || 0))}</p>
                 <p className="text-gray-400 text-[9px] text-center flex items-center justify-center gap-0.5"><ShoppingCart size={10} /> تم شراؤه {prod.purchase_count} {prod.purchase_count === 1 ? "مرة" : "مرات"}</p>
               </div>
             </motion.div>
@@ -501,7 +501,7 @@ export default function HomePage(props: HomePageProps) {
                 </div>
                 <div className="flex flex-col justify-center px-3 py-2 min-w-0 overflow-hidden items-start flex-1">
                   <h4 className="font-bold text-gray-800 text-sm truncate w-full text-prod-name">{prod.name}</h4>
-                  <p className={`${prod.available === false ? 'text-gray-400' : theme.text} font-bold text-sm mt-1`}>{fmtPrice(parseFloat(prod.price || 0))}</p>
+                  <p className={`${prod.available === false ? 'text-gray-400' : theme.text} font-bold text-sm mt-1 clr-price`}>{fmtPrice(parseFloat(prod.price || 0))}</p>
                   <p className="text-gray-400 text-[10px] mt-1 flex items-center gap-0.5"><ShoppingCart size={10} /> تم شراؤه {prod.purchase_count} {prod.purchase_count === 1 ? "مرة" : "مرات"}</p>
                 </div>
                 {prod.available === false && (

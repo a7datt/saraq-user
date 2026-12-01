@@ -8,7 +8,7 @@ import { ArrowRight, LayoutGrid, Star, ShoppingCart } from "lucide-react";
 import { motion } from "motion/react";
 import { Subcategory, SubSubCategory, StoreAppearance, Product, UserData } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
-import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE } from "../utils/useStoreAppearance";
+import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE, itemGapClass } from "../utils/useStoreAppearance";
 
 export interface SubcategoriesPageProps {
   navigateBack: () => void;
@@ -80,10 +80,10 @@ export default function SubcategoriesPage(props: SubcategoriesPageProps) {
         <button onClick={navigateBack} className="p-2 bg-gray-100 rounded-full">
           <ArrowRight size={20} className="text-gray-600" />
         </button>
-        <h2 className="text-xl font-bold text-gray-800">{view.data}</h2>
+        <h2 className="text-xl font-bold text-gray-800 clr-title">{view.data}</h2>
       </div>
       {subcategories.length === 0 && categoryDirectProducts.length === 0 && pageLoading ? (
-        <div className={`grid ${subGridCls} gap-3`}>
+        <div className={`grid ${subGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {[1,2,3,4,5,6].map(i => (
             <div key={i} className="bg-gray-100 rounded-lg overflow-hidden animate-pulse">
               <div className="w-full aspect-square bg-gray-200" />
@@ -102,7 +102,7 @@ export default function SubcategoriesPage(props: SubcategoriesPageProps) {
           </div>
         </div>
       ) : (
-        <div className={`grid ${subGridCls} gap-3`}>
+        <div className={`grid ${subGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {mixedItems.map(entry => {
             if (entry.__kind === "product") {
               const prod = entry.data;
@@ -147,7 +147,7 @@ export default function SubcategoriesPage(props: SubcategoriesPageProps) {
                   </div>
                   <div className="w-full px-1 py-1.5">
                     <p className="font-bold text-gray-700 text-[9px] text-center leading-tight truncate text-prod-name">{prod.name}</p>
-                    <p className={`${prod.available === false ? "text-gray-400" : (theme.text || "text-[var(--brand)]")} text-[9px] text-center font-bold`}>
+                    <p className={`${prod.available === false ? "text-gray-400" : (theme.text || "text-[var(--brand)]")} text-[9px] text-center font-bold clr-price`}>
                       {fmtPrice(parseFloat(String((prod as any).price || 0)))}
                     </p>
                     {(prod as any).purchase_count !== undefined && (

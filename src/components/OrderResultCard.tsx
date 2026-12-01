@@ -42,6 +42,8 @@ interface OrderResultCardProps {
   goBack: () => void;
   /** يصفّر حالة نتيجة الطلب بالمكوّن الأب (محلي أو عام) */
   onReset: () => void;
+  /** يعيد المستخدم لنموذج نفس المنتج (مع تفريغ حقوله) ليشتري مجدداً لآيدي مختلف */
+  onBuyAgain?: () => void;
   setView: (v: any) => void;
   setActiveTab: (t: string) => void;
   onStatusUpdate?: (newStatus: string, replayApi: any[]) => void;
@@ -58,7 +60,7 @@ const STATUS_MAP: Record<string, { label: string; gradient: [string, string]; sh
 };
 
 const OrderResultCard = ({
-  orderResult, finalPrice, fmtPrice, theme, ui, isModal, goBack, onReset, setView, setActiveTab, onStatusUpdate,
+  orderResult, finalPrice, fmtPrice, theme, ui, isModal, goBack, onReset, onBuyAgain, setView, setActiveTab, onStatusUpdate,
 }: OrderResultCardProps) => {
   const [busy, setBusy] = useState<"share" | "save" | null>(null);
   const st = (orderResult.externalStatus || "").toLowerCase();
@@ -250,11 +252,16 @@ const OrderResultCard = ({
             </button>
           </div>
 
+          {onBuyAgain && (
+            <button onClick={onBuyAgain} className={`w-full ${theme.button} text-white py-3.5 rounded-full font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform`}>
+              <ArrowRight size={17} /> العودة إلى المنتج
+            </button>
+          )}
           <div className="w-full flex gap-3 pt-1">
             <button onClick={goHome} className={`flex-1 border ${ui.border} ${ui.mutedStrong} py-3.5 rounded-full font-bold`}>
               الرئيسية
             </button>
-            <button onClick={goOrders} className={`flex-1 ${theme.button} text-white py-3.5 rounded-full font-bold`}>
+            <button onClick={goOrders} className={`flex-1 ${onBuyAgain ? `border ${ui.border} ${ui.mutedStrong}` : `${theme.button} text-white`} py-3.5 rounded-full font-bold`}>
               طلباتي
             </button>
           </div>

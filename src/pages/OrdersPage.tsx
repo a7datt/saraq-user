@@ -188,7 +188,7 @@ export default function OrdersPage({ orders, setActiveTab, fetchOrders, user }: 
     <div className="px-4 space-y-4 pb-20">
       <UserNameBar user={user} />
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-2xl font-bold text-gray-800">طلباتي</h2>
+        <h2 className="text-2xl font-bold text-gray-800 clr-title">طلباتي</h2>
         <button
           onClick={() => setShowDatePicker(v => !v)}
           className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition-all active:scale-95 ${

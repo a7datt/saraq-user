@@ -5,7 +5,7 @@ import { showToast } from "../components/ToastContainer";
 import OptimizedImage from "../components/OptimizedImage";
 import { uploadImage } from "../utils/uploadImage";
 import { ensurePaymentMethodDefaultFields, parsePaymentFieldsJson, PaymentFieldDef } from "../utils/defaultFields";
-import { ratioToClass, gridColsClass, DEFAULT_APPEARANCE } from "../utils/useStoreAppearance";
+import { ratioToClass, gridColsClass, DEFAULT_APPEARANCE, itemGapClass } from "../utils/useStoreAppearance";
 
 // ===================== WALLET CHARGE VIEW (كل الـ state داخله لمنع إغلاق الكيبورد) =====================
 interface WalletChargeViewProps {
@@ -192,7 +192,7 @@ const WalletChargeView: React.FC<WalletChargeViewProps> = React.memo(({
           <button onClick={() => setSelectedMethod(null)} className="p-2 bg-gray-100 rounded-full">
             <ArrowRight size={20} className="text-gray-600" />
           </button>
-          <h2 className="text-xl font-bold text-gray-800">شحن عبر {selectedMethod.name}</h2>
+          <h2 className="text-xl font-bold text-gray-800 clr-title">شحن عبر {selectedMethod.name}</h2>
         </div>
         <div className="bg-white p-6 rounded-lg border border-gray-100 shadow-sm space-y-6">
           {isAuto ? (
@@ -383,7 +383,7 @@ const WalletChargeView: React.FC<WalletChargeViewProps> = React.memo(({
 
   return (
     <div className="px-4 space-y-6 pb-20">
-      <h2 className="text-2xl font-bold text-gray-800 mb-1">شحن الرصيد</h2>
+      <h2 className="text-2xl font-bold text-gray-800 mb-1 clr-title">شحن الرصيد</h2>
 
       {/* بطاقة استرداد كود الرصيد */}
       <button onClick={() => setView({ type: "voucher_redeem" })}
@@ -402,7 +402,7 @@ const WalletChargeView: React.FC<WalletChargeViewProps> = React.memo(({
       <div className="space-y-3">
         <h3 className="font-bold text-gray-800">طرق الشحن المباشر</h3>
         {sortedMethods.length > 0 ? (
-          <div className={`grid ${gridColsClass(appearance.pay_columns_mobile, appearance.pay_columns_desktop)} gap-2`}>
+          <div className={`grid ${gridColsClass(appearance.pay_columns_mobile, appearance.pay_columns_desktop)} ${itemGapClass(appearance, "gap-2")}`}>
             {sortedMethods.map(method => (
               <button key={method.id} onClick={() => setSelectedMethod(method)}
                 className="relative bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden hover:border-brand-soft transition-colors active:scale-95">
@@ -411,12 +411,12 @@ const WalletChargeView: React.FC<WalletChargeViewProps> = React.memo(({
                     {(method as any).bonus_type === "bonus" ? "+" : "-"}{(method as any).bonus_percent}%
                   </span>
                 )}
-                <div className="w-full flex items-center justify-center bg-gray-50 py-1.5">
-                  <div className={`w-3/4 ${ratioToClass(appearance.pay_image_ratio)} overflow-hidden rounded-md`}>
+                <div className={`w-full flex items-center justify-center ${appearance.item_card_style === "plain" ? "" : "bg-gray-50 py-1.5"}`}>
+                  <div className={`${appearance.item_card_style === "plain" ? "w-full" : "w-3/4"} ${ratioToClass(appearance.pay_image_ratio)} overflow-hidden rounded-md`}>
                     <OptimizedImage src={method.image_url || "https://picsum.photos/seed/pay/100/100"} width={180} height={180} alt={method.name} className="w-full h-full object-cover" />
                   </div>
                 </div>
-                <div className="px-1.5 py-1.5">
+                <div className={appearance.item_card_style === "plain" ? "px-0.5 py-1" : "px-1.5 py-1.5"}>
                   <span className="font-bold text-gray-800 text-[9px] text-center block leading-tight text-pay-name">{method.name}</span>
                 </div>
               </button>

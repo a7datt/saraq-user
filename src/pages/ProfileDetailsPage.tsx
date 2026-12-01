@@ -28,7 +28,7 @@ export default function ProfileDetailsPage({ user, theme, orders, setView, setAc
           <button onClick={() => setView({ type: "main" })} className="p-2 bg-gray-100 rounded-lg text-gray-600 active:scale-90 transition-all">
             <ArrowRight size={20} />
           </button>
-          <h2 className="font-bold text-gray-800 text-lg">معلومات الحساب</h2>
+          <h2 className="font-bold text-gray-800 text-lg clr-title">معلومات الحساب</h2>
         </div>
         <button
           onClick={() => setView({ type: "edit_profile" })}

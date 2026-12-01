@@ -187,6 +187,7 @@ const QuickOrderPage = ({
         isModal={!!isModal}
         goBack={navigateBack}
         onReset={() => setOrderResult(null)}
+        onBuyAgain={() => { setOrderResult(null); setFieldValues({}); setError(""); }}
         setView={setView}
         setActiveTab={setActiveTab}
         onStatusUpdate={(newStatus, replayApi) => setOrderResult((prev) => (prev ? { ...prev, externalStatus: newStatus, replayApi } : prev))}

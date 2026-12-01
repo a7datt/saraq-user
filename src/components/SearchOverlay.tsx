@@ -199,7 +199,7 @@ export default function SearchOverlay({ onClose, navigateTo, user, setCheckoutQu
                     disabled={unavailable}
                     onClick={() => openProduct(prod)}
                     trailing={
-                      <span className={`text-xs font-bold shrink-0 ${unavailable ? "text-gray-400" : theme?.text || "text-[var(--brand)]"}`}>
+                      <span className={`text-xs font-bold shrink-0 ${unavailable ? "text-gray-400" : theme?.text || "text-[var(--brand)]"} clr-price`}>
                         {unavailable ? "غير متوفر" : fmtPrice(parseFloat(String(prod.price)) || 0)}
                       </span>
                     }

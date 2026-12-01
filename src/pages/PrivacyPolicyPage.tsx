@@ -24,7 +24,7 @@ const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ setView }) => {
         <button onClick={() => setView({ type: "main" })} className="p-2 bg-gray-100 rounded-full">
           <ArrowRight size={20} className="text-gray-600" />
         </button>
-        <h2 className="text-xl font-bold text-gray-800">سياسة الخصوصية</h2>
+        <h2 className="text-xl font-bold text-gray-800 clr-title">سياسة الخصوصية</h2>
       </div>
 
       <div className="bg-white p-6 rounded-lg border border-gray-100 shadow-sm">

@@ -38,6 +38,7 @@ export const DEFAULT_APPEARANCE: StoreAppearance = {
   font_size_subsub: null,
   font_size_prod: null,
   font_size_pay: null,
+  element_colors: {},
 };
 
 const RATIO_CLASS: Record<string, string> = {
@@ -58,6 +59,13 @@ export const ratioToClass = (ratio: string): string => RATIO_CLASS[ratio] || "as
  */
 export const itemCardChrome = (appearance: Pick<StoreAppearance, "item_card_style">, chrome: string): string =>
   appearance.item_card_style === "plain" ? "" : chrome;
+
+/**
+ * فراغ الشبكة بين العناصر: عند وجود بطاقات يبقى الفراغ المعتاد، وعند «بدون بطاقات» يصير فراغاً
+ * قصيراً جداً بين الصور حتى تتقارب وتكبر بصرياً.
+ */
+export const itemGapClass = (appearance: Pick<StoreAppearance, "item_card_style">, normal = "gap-3"): string =>
+  appearance.item_card_style === "plain" ? "gap-1" : normal;
 
 const COLS_CLASS: Record<number, string> = {
   1: "grid-cols-1",
@@ -224,7 +232,23 @@ export const applyThemeToDocument = (appearance: StoreAppearance) => {
   setFontVar("--font-size-subsub", appearance.font_size_subsub);
   setFontVar("--font-size-prod", appearance.font_size_prod);
   setFontVar("--font-size-pay", appearance.font_size_pay);
+
+  // ===== ألوان مخصصة لعناصر محددة (اسم القسم، السعر، الرصيد...) =====
+  const colors = (appearance.element_colors && typeof appearance.element_colors === "object") ? appearance.element_colors : {};
+  for (const key of ELEMENT_COLOR_KEYS) {
+    const v = typeof colors[key] === "string" ? colors[key].trim() : "";
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+      root.style.setProperty(`--clr-${key}`, v);
+      root.setAttribute(`data-clr-${key}`, "1");
+    } else {
+      root.style.removeProperty(`--clr-${key}`);
+      root.removeAttribute(`data-clr-${key}`);
+    }
+  }
 };
+
+/** مفاتيح العناصر القابلة لتخصيص اللون (تقابل قواعد CSS في index.css) */
+export const ELEMENT_COLOR_KEYS = ["cat-name", "sub-name", "subsub-name", "prod-name", "pay-name", "prod-price", "balance", "title"] as const;
 
 /**
  * Fetches the storefront appearance settings (logo, theme, colors, grid config)

@@ -211,7 +211,7 @@ const UserApiPage: React.FC<UserApiPageProps> = ({ theme, setView }) => {
             {/* مفتاح الـ API */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-gray-800 flex items-center gap-1.5">
+                <h2 className="text-sm font-bold text-gray-800 flex items-center gap-1.5 clr-title">
                   <Key size={15} className="text-[var(--brand)]" /> مفتاح الـ API
                 </h2>
                 <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${state.enabled ? "bg-green-50 text-green-600" : "bg-gray-100 text-gray-400"}`}>
@@ -250,7 +250,7 @@ const UserApiPage: React.FC<UserApiPageProps> = ({ theme, setView }) => {
 
             {/* قائمة السماح بـ IP */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-3">
-              <h2 className="text-sm font-bold text-gray-800 flex items-center gap-1.5">
+              <h2 className="text-sm font-bold text-gray-800 flex items-center gap-1.5 clr-title">
                 <ShieldCheck size={15} className="text-[var(--brand)]" /> قائمة السماح بـ IP
               </h2>
               <p className="text-[11px] text-gray-400 leading-relaxed">
@@ -294,7 +294,7 @@ const UserApiPage: React.FC<UserApiPageProps> = ({ theme, setView }) => {
 
             {/* Base URL */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-3">
-              <h2 className="text-sm font-bold text-gray-800 flex items-center gap-1.5">
+              <h2 className="text-sm font-bold text-gray-800 flex items-center gap-1.5 clr-title">
                 <Globe size={15} className="text-[var(--brand)]" /> الرابط الأساسي (Base URL)
               </h2>
               <div className="bg-gray-50 border border-gray-100 rounded-lg px-3 py-2.5 flex items-center justify-between gap-2" dir="ltr">

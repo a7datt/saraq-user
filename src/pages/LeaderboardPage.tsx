@@ -75,7 +75,7 @@ export default function LeaderboardPage({ user, theme, setView }: LeaderboardPag
           <ArrowRight size={20} />
         </button>
         <div className="flex-1">
-          <h2 className="font-bold text-gray-800 text-lg flex items-center gap-2">
+          <h2 className="font-bold text-gray-800 text-lg flex items-center gap-2 clr-title">
             <Trophy size={20} className="text-amber-500" />لوحة الترتيب
           </h2>
           <p className="text-xs text-gray-400">ترتيب مدى الحياة · بدون جوائز</p>

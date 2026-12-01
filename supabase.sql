@@ -1688,6 +1688,7 @@ ALTER TABLE public.providers ADD COLUMN IF NOT EXISTS last_sync_message text;
 ALTER TABLE public.providers ADD COLUMN IF NOT EXISTS last_sync_status text;
 ALTER TABLE public.store_appearance ADD COLUMN IF NOT EXISTS marquee_enabled boolean DEFAULT false NOT NULL;
 ALTER TABLE public.store_appearance ADD COLUMN IF NOT EXISTS marquee_text text DEFAULT ''::text NOT NULL;
+ALTER TABLE public.store_appearance ADD COLUMN IF NOT EXISTS element_colors jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS agent_code text;
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS agent_commission_percent numeric;
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS agent_enabled boolean DEFAULT false NOT NULL;

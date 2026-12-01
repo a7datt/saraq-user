@@ -306,7 +306,7 @@ export default function LoginPage({ theme, setUser, setView, setActiveTab }: Log
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
           {/* Header */}
-          <h2 className="text-xl font-bold text-gray-800 mb-1 text-center">
+          <h2 className="text-xl font-bold text-gray-800 mb-1 text-center clr-title">
             {isRegister ? "إنشاء حساب جديد" : "تسجيل الدخول"}
           </h2>
           <p className="text-gray-400 text-xs mb-5 text-center leading-relaxed">

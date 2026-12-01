@@ -428,6 +428,7 @@ const CheckoutPage = ({
         isModal={isModal}
         goBack={navigateBack}
         onReset={() => setCheckoutOrderResult(null)}
+        onBuyAgain={() => { setCheckoutOrderResult(null); setCustomFieldValues({}); setExtraInput(""); setError(""); }}
         setView={setView}
         setActiveTab={setActiveTab}
         onStatusUpdate={(newStatus, replayApi) => {

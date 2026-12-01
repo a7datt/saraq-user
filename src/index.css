@@ -46,6 +46,16 @@
 .text-prod-name { font-size: var(--font-size-prod, inherit); }
 .text-pay-name { font-size: var(--font-size-pay, inherit); }
 
+/* ===== ألوان مخصصة لعناصر محددة (تُفعَّل فقط عند اختيار الأدمن للون عبر data-clr-* على <html>) ===== */
+html[data-clr-cat-name] .text-cat-name { color: var(--clr-cat-name) !important; }
+html[data-clr-sub-name] .text-sub-name { color: var(--clr-sub-name) !important; }
+html[data-clr-subsub-name] .text-subsub-name { color: var(--clr-subsub-name) !important; }
+html[data-clr-prod-name] .text-prod-name { color: var(--clr-prod-name) !important; }
+html[data-clr-pay-name] .text-pay-name { color: var(--clr-pay-name) !important; }
+html[data-clr-prod-price] .clr-price { color: var(--clr-prod-price) !important; }
+html[data-clr-balance] .clr-balance { color: var(--clr-balance) !important; }
+html[data-clr-title] .clr-title { color: var(--clr-title) !important; }
+
 @layer base {
   :root {
     --bg-primary: #ffffff;

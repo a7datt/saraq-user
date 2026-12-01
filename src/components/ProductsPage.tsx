@@ -4,7 +4,7 @@ import { ArrowRight, ShoppingBag, Star } from "lucide-react";
 import { motion } from "motion/react";
 import { Product, StoreAppearance } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
-import { ratioToClass, gridColsClass, DEFAULT_APPEARANCE, useIsMobileViewport } from "../utils/useStoreAppearance";
+import { ratioToClass, gridColsClass, DEFAULT_APPEARANCE, useIsMobileViewport, itemGapClass } from "../utils/useStoreAppearance";
 
 export interface ProductsPageProps {
   navigateBack: () => void;
@@ -64,11 +64,11 @@ export default function ProductsPage(props: ProductsPageProps) {
         <button onClick={navigateBack} className="p-2 bg-gray-100 rounded-full">
           <ArrowRight size={20} className="text-gray-600" />
         </button>
-        <h2 className="text-xl font-bold text-gray-800">{view.data}</h2>
+        <h2 className="text-xl font-bold text-gray-800 clr-title">{view.data}</h2>
       </div>
       {products.length === 0 && pageLoading ? (
         useGridLayout ? (
-          <div className={`grid ${prodGridCls} gap-3`}>
+          <div className={`grid ${prodGridCls} ${itemGapClass(appearance, "gap-3")}`}>
             {[1,2,3,4,5,6].map(i => (
               <div key={i} className="bg-white rounded-xl overflow-hidden animate-pulse shadow-sm">
                 <div className={`w-full ${prodRatioCls} bg-gray-200`} />
@@ -106,7 +106,7 @@ export default function ProductsPage(props: ProductsPageProps) {
           </div>
         </div>
       ) : useGridLayout ? (
-        <div className={`grid ${prodGridCls} gap-3`}>
+        <div className={`grid ${prodGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {products.map((prod, idx) => {
             const isUnavailable = (prod as any).available === false;
             const isApi = prod.store_type === 'external_api';
@@ -168,13 +168,13 @@ export default function ProductsPage(props: ProductsPageProps) {
                     if (isVip) {
                       return (
                         <p className={`font-bold text-xs mt-0.5 flex items-center gap-1 flex-wrap`}>
-                          <span className="text-amber-500">{fmtPrice(finalPrice, isQuantity ? 6 : undefined)}{suffix}</span>
+                          <span className="text-amber-500 clr-price">{fmtPrice(finalPrice, isQuantity ? 6 : undefined)}{suffix}</span>
                           <span className="text-gray-400 text-[10px] line-through font-normal">{fmtPrice(unitBase, isQuantity ? 6 : undefined)}</span>
                         </p>
                       );
                     }
                     return (
-                      <p className={`${isUnavailable ? "text-gray-400" : theme.text} font-bold text-xs mt-0.5`}>
+                      <p className={`${isUnavailable ? "text-gray-400" : theme.text} font-bold text-xs mt-0.5 clr-price`}>
                         {fmtPrice(unitBase, isQuantity ? 6 : undefined)}{suffix}
                       </p>
                     );
@@ -274,13 +274,13 @@ export default function ProductsPage(props: ProductsPageProps) {
                     if (isVip) {
                       return (
                         <p className="font-bold text-sm mt-1 flex items-center gap-1.5 flex-wrap">
-                          <span className="text-amber-500">{fmtPrice(finalPrice, isQuantity ? 6 : undefined)}{suffix}</span>
+                          <span className="text-amber-500 clr-price">{fmtPrice(finalPrice, isQuantity ? 6 : undefined)}{suffix}</span>
                           <span className="text-gray-400 text-[11px] line-through font-normal">{fmtPrice(unitBase, isQuantity ? 6 : undefined)}</span>
                         </p>
                       );
                     }
                     return (
-                      <p className={`${isUnavailable ? "text-gray-400" : theme.text} font-bold text-sm mt-1`}>
+                      <p className={`${isUnavailable ? "text-gray-400" : theme.text} font-bold text-sm mt-1 clr-price`}>
                         {fmtPrice(unitBase, isQuantity ? 6 : undefined)}{suffix}
                       </p>
                     );

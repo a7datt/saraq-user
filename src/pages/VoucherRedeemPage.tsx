@@ -8,7 +8,7 @@ const VoucherRedeemPage = ({ voucherCode, setVoucherCode, handleRedeemVoucher, s
       <button onClick={() => setView({ type: "main" })} className="p-2 bg-gray-100 rounded-full active:scale-95">
         <ArrowRight size={20} className="text-gray-600" />
       </button>
-      <h2 className="text-xl font-bold text-gray-800">استرداد كود الرصيد</h2>
+      <h2 className="text-xl font-bold text-gray-800 clr-title">استرداد كود الرصيد</h2>
     </div>
 
     <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-6 px-2">

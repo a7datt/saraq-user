@@ -88,7 +88,7 @@ export default function EditProfilePage({ user, theme, setView, fetchUser }: Edi
           <button onClick={() => setView({ type: "main" })} className="p-2 bg-gray-100 rounded-lg text-gray-600 active:scale-90 transition-all">
             <ArrowRight size={20} />
           </button>
-          <h2 className="font-bold text-gray-800 text-lg">تعديل الملف الشخصي</h2>
+          <h2 className="font-bold text-gray-800 text-lg clr-title">تعديل الملف الشخصي</h2>
         </div>
         <button
           onClick={() => {

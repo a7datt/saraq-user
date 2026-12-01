@@ -98,7 +98,7 @@ export default function ForgotPasswordPage({ setUser, setView, setActiveTab, ini
         <div className="w-20 h-20 bg-brand rounded-lg flex items-center justify-center text-white shadow-xl shadow-brand-soft mb-6">
           <KeyRound size={40} />
         </div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">كلمة مرور جديدة</h2>
+        <h2 className="text-2xl font-bold text-gray-800 mb-1 clr-title">كلمة مرور جديدة</h2>
         <p className="text-gray-400 text-sm mb-8 text-center">تم التأكيد · اكتب كلمة المرور الجديدة</p>
         <div className="w-full space-y-4">
           <div className="space-y-2">
@@ -155,7 +155,7 @@ export default function ForgotPasswordPage({ setUser, setView, setActiveTab, ini
       <div className="w-20 h-20 bg-brand rounded-lg flex items-center justify-center text-white shadow-xl shadow-brand-soft mb-6">
         <KeyRound size={40} />
       </div>
-      <h2 className="text-2xl font-bold text-gray-800 mb-1">استرداد كلمة المرور</h2>
+      <h2 className="text-2xl font-bold text-gray-800 mb-1 clr-title">استرداد كلمة المرور</h2>
       <p className="text-gray-400 text-sm mb-8 text-center">
         {lockEmail ? "سيتم إرسال رمز التحقق إلى بريدك الإلكتروني المرتبط بالحساب" : "لاسترداد كلمة مرورك ضع الإيميل بالأسفل"}
       </p>

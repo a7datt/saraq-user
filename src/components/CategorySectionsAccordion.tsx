@@ -12,7 +12,7 @@ import { Star, ChevronLeft } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Category, Subcategory, SubSubCategory, Product, StoreAppearance, UserData } from "../types";
 import OptimizedImage from "./OptimizedImage";
-import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE } from "../utils/useStoreAppearance";
+import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE, itemGapClass } from "../utils/useStoreAppearance";
 
 // ── [RTL SCROLL] المتصفحات تختلف في معنى scrollLeft داخل حاوية dir="rtl" (ثلاث سلوكيات
 // معروفة: default/negative/reverse) — نكتشف السلوك الفعلي مرة واحدة بعنصر اختبار خفي،
@@ -252,7 +252,7 @@ export default function CategorySectionsAccordion(props: CategorySectionsAccordi
             </div>
           ))}
         </div>
-        <div className={`grid ${subGridCls} gap-3`}>
+        <div className={`grid ${subGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {skeletonKeys.map(i => (
             <div key={i} className="bg-gray-100 rounded-lg overflow-hidden animate-pulse">
               <div className={`w-full ${subRatioCls} bg-gray-200`} />
@@ -366,7 +366,7 @@ export default function CategorySectionsAccordion(props: CategorySectionsAccordi
           transition={{ duration: 0.18 }}
         >
           {(!c || c.loading) ? (
-            <div className={`grid ${subGridCls} gap-3`}>
+            <div className={`grid ${subGridCls} ${itemGapClass(appearance, "gap-3")}`}>
               {skeletonKeys.map(i => (
                 <div key={i} className="bg-gray-100 rounded-lg overflow-hidden animate-pulse">
                   <div className={`w-full ${subRatioCls} bg-gray-200`} />
@@ -377,7 +377,7 @@ export default function CategorySectionsAccordion(props: CategorySectionsAccordi
           ) : c.items.length === 0 ? (
             <p className="text-center text-gray-400 text-xs py-10">لا يوجد محتوى في هذا القسم بعد</p>
           ) : (
-            <div className={`grid ${subGridCls} gap-3`}>
+            <div className={`grid ${subGridCls} ${itemGapClass(appearance, "gap-3")}`}>
               {c.items.map(entry => {
                 if (entry.__kind === "product") {
                   const prod = entry.data;
@@ -405,7 +405,7 @@ export default function CategorySectionsAccordion(props: CategorySectionsAccordi
                       </div>
                       <div className="w-full px-1 py-1.5">
                         <p className="font-bold text-gray-700 text-[9px] text-center leading-tight truncate text-prod-name">{prod.name}</p>
-                        <p className={`${(prod as any).available === false ? "text-gray-400" : (theme.text || "text-[var(--brand)]")} text-[9px] text-center font-bold`}>
+                        <p className={`${(prod as any).available === false ? "text-gray-400" : (theme.text || "text-[var(--brand)]")} text-[9px] text-center font-bold clr-price`}>
                           {fmtPrice(parseFloat(String((prod as any).price || 0)))}
                         </p>
                       </div>

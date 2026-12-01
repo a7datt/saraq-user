@@ -62,7 +62,7 @@ export default function AgentPage({ setView }: Props) {
     <div className="px-4 space-y-4 pb-20" dir="rtl">
       <div className="flex items-center gap-2 mb-2">
         <button onClick={() => setView({ type: "main" })} className="p-2 bg-gray-100 rounded-full active:scale-95"><ArrowRight size={20} className="text-gray-600" /></button>
-        <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2"><Briefcase size={20} className="text-brand" /> حساب الوكيل</h2>
+        <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2 clr-title"><Briefcase size={20} className="text-brand" /> حساب الوكيل</h2>
       </div>
 
       {!info ? <p className="text-center text-sm text-gray-400 py-10">جاري التحميل...</p>

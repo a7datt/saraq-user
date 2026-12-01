@@ -95,7 +95,7 @@ export default function VerifyEmailView({ email, onSuccess, type = "verify" }: V
       <div className="w-20 h-20 bg-brand rounded-lg flex items-center justify-center text-white shadow-xl shadow-brand-soft mb-8">
         <Mail size={40} />
       </div>
-      <h2 className="text-2xl font-bold text-gray-800 mb-2">
+      <h2 className="text-2xl font-bold text-gray-800 mb-2 clr-title">
         {type === "verify" ? "تحقق من بريدك" : "أدخل رمز التحقق"}
       </h2>
       <p className="text-gray-400 text-sm mb-2 text-center">

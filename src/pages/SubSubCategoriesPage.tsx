@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { ArrowRight, ShoppingBag, Star, ShoppingCart } from "lucide-react";
 import { SubSubCategory, Product, StoreAppearance } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
-import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE } from "../utils/useStoreAppearance";
+import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE, itemGapClass } from "../utils/useStoreAppearance";
 
 export interface SubSubCategoriesPageProps {
   navigateBack: () => void;
@@ -72,12 +72,12 @@ export default function SubSubCategoriesPage(props: SubSubCategoriesPageProps) {
         <button onClick={navigateBack} className="p-2 bg-gray-100 rounded-full">
           <ArrowRight size={20} className="text-gray-600" />
         </button>
-        <h2 className="text-xl font-bold text-gray-800">{view.data}</h2>
+        <h2 className="text-xl font-bold text-gray-800 clr-title">{view.data}</h2>
       </div>
 
       {/* منتجات القسم الفرعي المباشرة + بطاقات الأقسام الفرعية-الفرعية، جنباً إلى جنب بنفس الشبكة */}
       {(subSubCategories.length > 0 || directProducts.length > 0) && (
-        <div className={`grid ${subsubGridCls} gap-3`}>
+        <div className={`grid ${subsubGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {mixedItems.map(entry => {
             if (entry.__kind === "product") {
               const prod = entry.data;
@@ -122,7 +122,7 @@ export default function SubSubCategoriesPage(props: SubSubCategoriesPageProps) {
                   </div>
                   <div className="w-full px-1 py-1.5">
                     <p className="font-bold text-gray-700 text-[9px] text-center leading-tight truncate text-prod-name">{prod.name}</p>
-                    <p className={`${(prod as any).available === false ? "text-gray-400" : (theme?.text || "text-[var(--brand)]")} text-[9px] text-center font-bold`}>
+                    <p className={`${(prod as any).available === false ? "text-gray-400" : (theme?.text || "text-[var(--brand)]")} text-[9px] text-center font-bold clr-price`}>
                       {prod.store_type === "quantities"
                         ? fmtPrice(parseFloat(prod.price as any) || 0, 6) + " / وحدة"
                         : fmtPrice(parseFloat(prod.price as any) || 0)}

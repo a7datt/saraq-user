@@ -2,7 +2,7 @@ import { UserNameBar } from "../components/VerifiedBadge";
 import React, { useState, useMemo } from "react";
 import {
   ArrowRight, CheckCircle, ChevronDown, Clock, XCircle,
-  History, X, CalendarDays, ArrowDownCircle, ArrowUpCircle, Share2,
+  History, X, CalendarDays, ArrowDownCircle, ArrowUpCircle, Share2, Wallet, ShoppingBag, Copy,
 } from "lucide-react";
 import { Transaction, Order } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
@@ -208,15 +208,29 @@ const LedgerModal: React.FC<LedgerModalProps> = ({ transactions, orders, onClose
 // ===================== END LEDGER MODAL =====================
 
 export interface PaymentsPageProps {
-  user?: { name?: string; identity_verified?: boolean } | null;
+  user?: { name?: string; identity_verified?: boolean; balance?: number } | null;
   setView: (val: any) => void;
   transactions: Transaction[];
   orders?: Order[];
+  /** تنسيق السعر حسب العملة المختارة (يُمرَّر من App) — وإلا يُعرض بالدولار */
+  fmtPrice?: (usd: number, decimals?: number) => string;
+  /** لعرض شعار طريقة الدفع بجانب كل دفعة */
+  paymentMethods?: { name: string; image_url?: string }[];
 }
 
-const PaymentsPage = ({ setView, transactions, orders = [], user }: PaymentsPageProps) => {
+type StatusKey = 'all' | 'pending' | 'rejected' | 'approved';
+
+const STATUS_META: Record<'approved' | 'pending' | 'rejected', { label: string; text: string; soft: string; bar: string; Icon: any }> = {
+  approved: { label: 'مقبولة', text: 'text-green-600', soft: 'bg-green-50 text-green-700 border-green-100', bar: 'bg-green-500', Icon: CheckCircle },
+  pending:  { label: 'قيد التحقق', text: 'text-orange-500', soft: 'bg-orange-50 text-orange-700 border-orange-100', bar: 'bg-orange-400', Icon: Clock },
+  rejected: { label: 'مرفوضة', text: 'text-red-500', soft: 'bg-red-50 text-red-700 border-red-100', bar: 'bg-red-500', Icon: XCircle },
+};
+const statusOf = (s: string): 'approved' | 'pending' | 'rejected' => (s === 'approved' ? 'approved' : s === 'rejected' ? 'rejected' : 'pending');
+
+const PaymentsPage = ({ setView, transactions, orders = [], user, fmtPrice, paymentMethods = [] }: PaymentsPageProps) => {
+  const money = (n: number) => (fmtPrice ? fmtPrice(Number(n) || 0) : `${(Number(n) || 0).toFixed(3)} $`);
   const [expandedId, setExpandedId] = useState<number | null>(null);
-  const [statusFilter, setStatusFilter] = useState<'approved' | 'pending' | 'rejected'>('approved');
+  const [statusFilter, setStatusFilter] = useState<StatusKey>('all');
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -224,22 +238,31 @@ const PaymentsPage = ({ setView, transactions, orders = [], user }: PaymentsPage
   const hasDateFilter = !!(dateFrom || dateTo);
   const [shareTx, setShareTx] = useState<{ title: string; rows: OrderShareRow[]; txId: number } | null>(null);
 
-  const approvedCount = transactions.filter(t => t.status === 'approved').length;
-  const pendingCount  = transactions.filter(t => t.status !== 'approved' && t.status !== 'rejected').length;
-  const rejectedCount = transactions.filter(t => t.status === 'rejected').length;
+  const counts = useMemo(() => ({
+    all: transactions.length,
+    pending: transactions.filter(t => statusOf(t.status) === 'pending').length,
+    rejected: transactions.filter(t => statusOf(t.status) === 'rejected').length,
+    approved: transactions.filter(t => statusOf(t.status) === 'approved').length,
+  }), [transactions]);
 
-  const filters: { key: 'approved' | 'pending' | 'rejected'; label: string; count?: number; color: string }[] = [
-    { key: 'approved', label: 'مقبولة',       count: approvedCount, color: 'bg-green-500 text-white' },
-    { key: 'pending',  label: 'قيد التحقق',   count: pendingCount,  color: 'bg-orange-500 text-white' },
-    { key: 'rejected', label: 'مرفوضة',       count: rejectedCount, color: 'bg-red-500 text-white' },
+  // الوارد = كل ما تم شحنه فعلياً (دفعات مقبولة)، المشتريات = الطلبات المكتملة
+  const totalIn = useMemo(() => transactions.filter(t => t.status === 'approved').reduce((s, t) => s + (Number(t.amount) || 0), 0), [transactions]);
+  const totalPurchases = useMemo(() => orders.filter(o => o.status === 'completed').reduce((s, o) => s + (Number(o.total_amount) || 0), 0), [orders]);
+  const balance = Number(user?.balance) || 0;
+
+  const filters: { key: StatusKey; label: string; color: string }[] = [
+    { key: 'all',      label: 'دفعاتي الكل', color: 'bg-gray-800 text-white' },
+    { key: 'pending',  label: 'قيد التحقق',  color: 'bg-orange-500 text-white' },
+    { key: 'rejected', label: 'مرفوضة',      color: 'bg-red-500 text-white' },
+    { key: 'approved', label: 'مقبولة',      color: 'bg-green-500 text-white' },
   ];
 
   const clearDateFilter = () => { setDateFrom(""); setDateTo(""); };
+  const methodImage = (name: string) => paymentMethods.find(m => m.name === name)?.image_url || "";
+  const copyId = (id: number) => { try { navigator.clipboard?.writeText(`TX${id}`); } catch { /* ignore */ } };
 
   const filteredTransactions = useMemo(() => transactions.filter(t => {
-    if (statusFilter === 'approved' && t.status !== 'approved') return false;
-    if (statusFilter === 'rejected' && t.status !== 'rejected') return false;
-    if (statusFilter === 'pending' && (t.status === 'approved' || t.status === 'rejected')) return false;
+    if (statusFilter !== 'all' && statusOf(t.status) !== statusFilter) return false;
     if (dateFrom || dateTo) {
       const iso = toIsoDate(new Date(t.created_at));
       if (dateFrom && iso < dateFrom) return false;
@@ -257,7 +280,7 @@ const PaymentsPage = ({ setView, transactions, orders = [], user }: PaymentsPage
           <button onClick={() => setView({ type: "main" })} className="p-2 bg-gray-100 rounded-full active:scale-95">
             <ArrowRight size={20} className="text-gray-600" />
           </button>
-          <h2 className="text-2xl font-bold text-gray-800">دفعاتي</h2>
+          <h2 className="text-2xl font-bold text-gray-800 clr-title">دفعاتي</h2>
         </div>
         <button
           onClick={() => setShowLedger(true)}
@@ -267,33 +290,52 @@ const PaymentsPage = ({ setView, transactions, orders = [], user }: PaymentsPage
         </button>
       </div>
 
-      {/* فلترة الحالة + التاريخ */}
-      <div className="flex items-center gap-2">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar flex-1">
-          {filters.map(f => (
+      {/* بطاقة الرصيد: الحالي + إجمالي المشتريات + الوارد */}
+      <div className="rounded-2xl p-4 text-white shadow-md relative overflow-hidden" style={{ background: "var(--drawer-header, var(--brand))" }}>
+        <div className="absolute -left-8 -top-8 w-32 h-32 rounded-full bg-white/10" />
+        <div className="absolute -right-6 -bottom-10 w-28 h-28 rounded-full bg-white/10" />
+        <div className="relative">
+          <p className="text-[11px] font-bold text-white/80 flex items-center gap-1.5"><Wallet size={13} /> رصيدك الحالي</p>
+          <p className="text-3xl font-black mt-1 tracking-tight" dir="ltr" style={{ textAlign: "right" }}>{money(balance)}</p>
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            <div className="bg-white/15 rounded-xl px-3 py-2.5">
+              <p className="text-[10px] font-bold text-white/80 flex items-center gap-1"><ShoppingBag size={11} /> إجمالي المشتريات</p>
+              <p className="text-sm font-black mt-0.5" dir="ltr" style={{ textAlign: "right" }}>{money(totalPurchases)}</p>
+            </div>
+            <div className="bg-white/15 rounded-xl px-3 py-2.5">
+              <p className="text-[10px] font-bold text-white/80 flex items-center gap-1"><ArrowDownCircle size={11} /> الوارد (إجمالي الشحن)</p>
+              <p className="text-sm font-black mt-0.5" dir="ltr" style={{ textAlign: "right" }}>{money(totalIn)}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* بطاقات الفلترة */}
+      <div className="grid grid-cols-4 gap-2">
+        {filters.map(f => {
+          const active = statusFilter === f.key;
+          return (
             <button
               key={f.key}
               onClick={() => { setStatusFilter(f.key); setExpandedId(null); }}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all active:scale-95 border ${
-                statusFilter === f.key ? f.color + ' border-transparent shadow-sm' : 'bg-white border-gray-100 text-gray-500'
-              }`}
+              className={`rounded-xl px-1.5 py-2.5 text-center border transition-all active:scale-95 ${active ? `${f.color} border-transparent shadow-sm` : 'bg-white border-gray-100 text-gray-600'}`}
             >
-              {f.label}
-              {f.count !== undefined && (
-                <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
-                  statusFilter === f.key ? 'bg-white/25 text-white' : 'bg-gray-100 text-gray-600'
-                }`}>{f.count}</span>
-              )}
+              <p className={`text-base font-black leading-none ${active ? '' : 'text-gray-800'}`}>{counts[f.key]}</p>
+              <p className={`text-[10px] font-bold mt-1.5 leading-tight ${active ? 'text-white/90' : 'text-gray-500'}`}>{f.label}</p>
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-bold text-gray-500">{filteredTransactions.length} عملية</p>
         <button
           onClick={() => setShowDatePicker(v => !v)}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition-all active:scale-95 shrink-0 ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all active:scale-95 ${
             hasDateFilter ? 'bg-brand text-white border-transparent shadow-sm' : 'bg-white border-gray-100 text-gray-500'
           }`}
         >
-          <CalendarDays size={14} />
+          <CalendarDays size={14} /> {hasDateFilter ? 'فترة محددة' : 'تصفية بالتاريخ'}
         </button>
       </div>
 
@@ -321,84 +363,84 @@ const PaymentsPage = ({ setView, transactions, orders = [], user }: PaymentsPage
       )}
 
       <div className="space-y-3">
-        {filteredTransactions.map(t => (
-          <div key={t.id} className="relative bg-white rounded-lg border border-gray-100 overflow-hidden shadow-sm">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                const { title, rows } = buildPaymentShareData(t);
-                setShareTx({ title, rows, txId: t.id });
-              }}
-              className="absolute top-2 left-2 z-10 p-1 text-gray-300 hover:text-green-600 active:scale-95 transition-colors"
-              aria-label="مشاركة الدفعة"
-            >
-              <Share2 size={13} />
-            </button>
-            <div
-              onClick={() => setExpandedId(expandedId === t.id ? null : t.id)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                const { title, rows } = buildPaymentShareData(t);
-                setShareTx({ title, rows, txId: t.id });
-              }}
-              onTouchStart={(e) => {
-                const timer = setTimeout(() => {
+        {filteredTransactions.map(t => {
+          const st = STATUS_META[statusOf(t.status)];
+          const img = methodImage(t.method_name);
+          const open = expandedId === t.id;
+          const dt = new Date(t.created_at);
+          return (
+            <div key={t.id} className="relative bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm">
+              <div className={`absolute top-0 bottom-0 right-0 w-1 ${st.bar}`} />
+              <div
+                onClick={() => setExpandedId(open ? null : t.id)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
                   const { title, rows } = buildPaymentShareData(t);
                   setShareTx({ title, rows, txId: t.id });
-                }, 550);
-                const clear = () => clearTimeout(timer);
-                e.currentTarget.addEventListener('touchend', clear, { once: true });
-                e.currentTarget.addEventListener('touchmove', clear, { once: true });
-              }}
-              className="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors select-none"
-            >
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                  t.status === 'approved' ? 'bg-green-50 text-green-600' : 
-                  t.status === 'rejected' ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600'
-                }`}>
-                  {t.status === 'approved' ? <CheckCircle size={20} /> : 
-                   t.status === 'rejected' ? <XCircle size={20} /> : <Clock size={20} />}
+                }}
+                className="pr-4 pl-3 py-3.5 cursor-pointer hover:bg-gray-50 transition-colors select-none"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden flex items-center justify-center shrink-0">
+                    {img ? <OptimizedImage src={img} width={96} height={96} alt={t.method_name} className="w-full h-full object-cover" />
+                      : <Wallet size={20} className="text-gray-400" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-bold text-sm text-gray-800 truncate">{t.method_name}</p>
+                    <p className="text-[10px] text-gray-400 mt-0.5">{dt.toLocaleDateString("ar-EG")} • {dt.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}</p>
+                  </div>
+                  <div className="text-left shrink-0">
+                    <p className="font-black text-brand text-sm" dir="ltr">+{money(t.amount)}</p>
+                    <span className={`inline-flex items-center gap-1 mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${st.soft}`}>
+                      <st.Icon size={10} /> {st.label}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-bold text-sm text-gray-800">{t.method_name}</p>
-                  <p className="text-[10px] text-gray-400">{new Date(t.created_at).toLocaleDateString("ar-EG")}</p>
+                <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-dashed border-gray-100">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); copyId(t.id); }}
+                    className="flex items-center gap-1 text-[10px] font-bold text-gray-400 bg-gray-50 rounded-md px-2 py-1 active:scale-95"
+                    aria-label="نسخ رقم العملية"
+                  >
+                    <Copy size={10} /> رقم العملية: <span className="text-gray-600 font-mono" dir="ltr">#TX{t.id}</span>
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const { title, rows } = buildPaymentShareData(t);
+                        setShareTx({ title, rows, txId: t.id });
+                      }}
+                      className="p-1 text-gray-300 hover:text-green-600 active:scale-95 transition-colors"
+                      aria-label="مشاركة الدفعة"
+                    >
+                      <Share2 size={14} />
+                    </button>
+                    <ChevronDown size={16} className={`text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="text-left">
-                  <p className="font-bold text-brand">+{t.amount} $</p>
-                  <p className={`text-[10px] font-medium ${
-                    t.status === 'approved' ? 'text-green-600' : 
-                    t.status === 'rejected' ? 'text-red-500' : 'text-orange-500'
-                  }`}>
-                    {t.status === 'approved' ? 'مقبولة' : t.status === 'rejected' ? 'مرفوضة' : 'قيد التحقق'}
-                  </p>
-                </div>
-                <ChevronDown size={16} className={`text-gray-400 transition-transform ${expandedId === t.id ? 'rotate-180' : ''}`} />
-              </div>
-            </div>
-            
-            {expandedId === t.id && (
-              <div className="px-4 pb-4 pt-2 border-t border-gray-50 space-y-3 bg-gray-50/50">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="text-gray-400 text-xs">رقم العملية</p>
-                    <p className="font-bold text-gray-700">#TX{t.id}</p>
+
+              {open && (
+                <div className="px-4 pb-4 pt-3 border-t border-gray-50 space-y-3 bg-gray-50/50">
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-gray-400 text-xs">رقم العملية</p>
+                      <p className="font-bold text-gray-700" dir="ltr" style={{ textAlign: "right" }}>#TX{t.id}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-400 text-xs">تاريخ الطلب</p>
+                      <p className="font-bold text-gray-700">{dt.toLocaleString("ar-EG")}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-400 text-xs">طريقة الشحن</p>
+                      <p className="font-bold text-gray-700">{t.method_name}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-400 text-xs">المبلغ</p>
+                      <p className="font-bold text-brand" dir="ltr" style={{ textAlign: "right" }}>{money(t.amount)}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-gray-400 text-xs">تاريخ الطلب</p>
-                    <p className="font-bold text-gray-700">{new Date(t.created_at).toLocaleString("ar-EG")}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-400 text-xs">طريقة الشحن</p>
-                    <p className="font-bold text-gray-700">{t.method_name}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-400 text-xs">المبلغ</p>
-                    <p className="font-bold text-brand">{t.amount} $</p>
-                  </div>
-                </div>
                 {t.bonus_type && t.bonus_percent ? (() => {
                   // في "قيد التحقق"/"مرفوضة" لم تُطبَّق العمولة بعد على amount — فهو نفسه المبلغ الأصلي،
                   // ونحسب "المتوقع بعد العمولة" هنا للعرض فقط. أما في "مكتملة" فالعمولة مُطبَّقة فعلياً.
@@ -475,10 +517,11 @@ const PaymentsPage = ({ setView, transactions, orders = [], user }: PaymentsPage
                     </>
                   );
                 })()}
-              </div>
-            )}
-          </div>
-        ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
         {filteredTransactions.length === 0 && (
           <div className="text-center py-20 space-y-4">
             <img

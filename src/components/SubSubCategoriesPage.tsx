@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { ArrowRight, ShoppingBag, Star } from "lucide-react";
 import { SubSubCategory, Product, StoreAppearance } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
-import { gridColsClass, ratioToClass, DEFAULT_APPEARANCE } from "../utils/useStoreAppearance";
+import { gridColsClass, ratioToClass, DEFAULT_APPEARANCE, itemGapClass } from "../utils/useStoreAppearance";
 
 export interface SubSubCategoriesPageProps {
   navigateBack: () => void;
@@ -54,12 +54,12 @@ export default function SubSubCategoriesPage(props: SubSubCategoriesPageProps) {
         <button onClick={navigateBack} className="p-2 bg-gray-100 rounded-full">
           <ArrowRight size={20} className="text-gray-600" />
         </button>
-        <h2 className="text-xl font-bold text-gray-800">{view.data}</h2>
+        <h2 className="text-xl font-bold text-gray-800 clr-title">{view.data}</h2>
       </div>
 
       {/* Sub-sub-categories */}
       {subSubCategories.length > 0 && (
-        <div className={`grid ${subsubGridCls} gap-3`}>
+        <div className={`grid ${subsubGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {subSubCategories.map(ss => {
             const favKey = `sss_${ss.id}`;
             let lpTimer2: any = null;
@@ -129,7 +129,7 @@ export default function SubSubCategoriesPage(props: SubSubCategoriesPageProps) {
                   </div>
                   <div className="flex-1">
                     <h4 className="font-bold text-gray-800 text-prod-name">{prod.name}</h4>
-                    <p className={`${theme.text} font-bold`}>
+                    <p className={`${theme.text} font-bold clr-price`}>
                       {prod.store_type === 'quantities'
                         ? fmtPrice(parseFloat(prod.price as any) || 0, 6) + " / وحدة"
                         : fmtPrice(parseFloat(prod.price as any) || 0)}
