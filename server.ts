@@ -123,7 +123,7 @@ import {
   createGoogleTempToken, verifyGoogleTempToken,
   authenticate, requireSelf, setBanLookup, setUserTokenVersionLookup,
   authLimiter, forgotPassLimiter, orderLimiter, chatLimiter, uploadLimiter, generalLimiter, otpLimiter, autoChargeVerifyLimiter,
-  masterSecurityMiddleware, ipBanCheck, botDetection, injectionGuard,
+  masterSecurityMiddleware, ipBanCheck, botDetection, injectionGuard, listAutoBans, liftAutoBans,
   securityHeaders, corsMiddleware,
   isValidEmail, isValidPhone, isValidPassword, isValidName,
   isValidId, isValidQuantity, isValidAmount,
@@ -1538,6 +1538,28 @@ async function startServer() {
 
   // [NEW] hpp — يمنع HTTP Parameter Pollution (مثل ?id=1&id=2 لتجاوز الـ validation)
   app.use(hpp());
+
+  // [AUTO-BANS] اتصال داخلي من خادم الأدمن (لوحة التحكم/بوت الأدمن) لعرض ورفع الحظر التلقائي
+  // المؤقت المحفوظ في ذاكرة هذا الخادم. يُسجَّل قبل طبقات الحماية حتى لا يمنعه حظر عنوان 127.0.0.1
+  // نفسه، ومحمي بالسر المشترك ADMIN_INTERNAL_SECRET (مقارنة آمنة زمنياً).
+  const internalBansAuth = (req: any, res: any): boolean => {
+    const expected = process.env.ADMIN_INTERNAL_SECRET || "";
+    const got = String(req.header("x-internal-secret") || "");
+    if (!expected || !got || !timingSafeEqualStrings(got, expected)) { res.status(401).json({ error: "غير مصرح" }); return false; }
+    return true;
+  };
+  app.get("/api/internal/auto-bans", (req, res) => {
+    if (!internalBansAuth(req, res)) return;
+    res.json({ bans: listAutoBans() });
+  });
+  app.post("/api/internal/auto-bans/lift", (req, res) => {
+    if (!internalBansAuth(req, res)) return;
+    const b = req.body || {};
+    const arr = (v: any) => (Array.isArray(v) ? v.map(String).filter((x: string) => x.length > 0 && x.length < 200).slice(0, 500) : []);
+    const lifted = liftAutoBans({ all: b.all === true, ips: arr(b.ips), devices: arr(b.devices) });
+    console.log(`[AUTO-BANS] رفع حظر من لوحة الإدارة: ${lifted} عنصر${b.all === true ? " (الكل)" : ""}`);
+    res.json({ success: true, lifted });
+  });
 
   // ═══ masterSecurityMiddleware — 14 طبقة حماية دفعة واحدة ═══
   app.use(masterSecurityMiddleware);
