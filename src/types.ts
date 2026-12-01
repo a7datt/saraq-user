@@ -259,6 +259,11 @@ export interface StoreAppearance {
   font_size_pay: number | null;
   /** ألوان مخصصة لعناصر محددة (مفتاح العنصر → لون hex)، فارغ = لون الموقع الافتراضي */
   element_colors?: Record<string, string> | null;
+  category_search_enabled?: boolean;
+  floating_support_enabled?: boolean;
+  floating_social_enabled?: boolean;
+  social_links?: { kind: string; url: string; label?: string }[];
+  bottom_nav_style?: "classic" | "modern";
 }
 
 export interface VoucherRedeemViewProps {

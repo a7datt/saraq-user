@@ -8,6 +8,7 @@ import { ArrowRight, LayoutGrid, Star, ShoppingCart } from "lucide-react";
 import { motion } from "motion/react";
 import { Subcategory, SubSubCategory, StoreAppearance, Product, UserData } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
+import SearchOverlay from "../components/SearchOverlay";
 import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE, itemGapClass } from "../utils/useStoreAppearance";
 
 export interface SubcategoriesPageProps {
@@ -82,6 +83,19 @@ export default function SubcategoriesPage(props: SubcategoriesPageProps) {
         </button>
         <h2 className="text-xl font-bold text-gray-800 clr-title">{view.data}</h2>
       </div>
+      {appearance.category_search_enabled !== false && view.id != null && (
+        <SearchOverlay
+          key={String(view.id) + String(view.type)}
+          onClose={() => {}}
+          navigateTo={navigateTo}
+          user={user}
+          setCheckoutQuantity={setCheckoutQuantity}
+          fmtPrice={fmtPrice}
+          theme={theme}
+          scope={`cat:${view.id}`}
+          placeholder="ابحث داخل هذا القسم..."
+        />
+      )}
       {subcategories.length === 0 && categoryDirectProducts.length === 0 && pageLoading ? (
         <div className={`grid ${subGridCls} ${itemGapClass(appearance, "gap-3")}`}>
           {[1,2,3,4,5,6].map(i => (

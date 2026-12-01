@@ -2038,3 +2038,11 @@ REVOKE ALL ON public.mv_leaderboard_activity, public.mv_leaderboard_referral, pu
 --      إن لم يُنشأ تلقائياً عبر كود التطبيق عند أول تشغيل
 --   3) شغّل: SELECT refresh_leaderboard_views(); لأول مرة لتعبئة الـ Materialized Views
 -- =====================================================================
+
+-- store_appearance: بحث الأقسام، أزرار التواصل الجانبية، نمط الأزرار السفلية
+ALTER TABLE public.store_appearance
+  ADD COLUMN IF NOT EXISTS category_search_enabled boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS floating_support_enabled boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS floating_social_enabled boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS social_links jsonb NOT NULL DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS bottom_nav_style text NOT NULL DEFAULT 'classic';

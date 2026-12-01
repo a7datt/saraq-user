@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { ArrowRight, ShoppingBag, Star, ShoppingCart } from "lucide-react";
 import { SubSubCategory, Product, StoreAppearance } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
+import SearchOverlay from "../components/SearchOverlay";
 import { gridColsClass, ratioToClass, itemCardChrome, DEFAULT_APPEARANCE, itemGapClass } from "../utils/useStoreAppearance";
 
 export interface SubSubCategoriesPageProps {
@@ -74,6 +75,19 @@ export default function SubSubCategoriesPage(props: SubSubCategoriesPageProps) {
         </button>
         <h2 className="text-xl font-bold text-gray-800 clr-title">{view.data}</h2>
       </div>
+      {appearance.category_search_enabled !== false && view.id != null && (
+        <SearchOverlay
+          key={String(view.id) + String(view.type)}
+          onClose={() => {}}
+          navigateTo={navigateTo}
+          user={user}
+          setCheckoutQuantity={setCheckoutQuantity}
+          fmtPrice={fmtPrice}
+          theme={theme}
+          scope={`sub:${view.id}`}
+          placeholder="ابحث داخل هذا القسم..."
+        />
+      )}
 
       {/* منتجات القسم الفرعي المباشرة + بطاقات الأقسام الفرعية-الفرعية، جنباً إلى جنب بنفس الشبكة */}
       {(subSubCategories.length > 0 || directProducts.length > 0) && (

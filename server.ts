@@ -2175,6 +2175,42 @@ async function startServer() {
       if (!qRaw || qRaw.length < 2) return res.json({ products: [], categories: [], subcategories: [], subSubCategories: [] });
       const q = qRaw.slice(0, 80).replace(/[%_]/g, ""); // منع رموز LIKE الخاصة من التأثير على النمط
 
+      // [CAT-SEARCH] بحث محصور داخل قسم واحد بكامل عمقه: scope=cat:<id> | sub:<id> | ss:<id>
+      const sm = /^(cat|sub|ss):(\d{1,10})$/.exec(String(req.query.scope || ""));
+      if (sm) {
+        const sid = Number(sm[2]);
+        let subIds: number[] = [];
+        let ssIds: number[] = [];
+        let subs: any[] = [];
+        let sss: any[] = [];
+        if (sm[1] === "cat") {
+          const { data } = await supabase.from("subcategories").select("id").eq("category_id", sid).eq("active", true);
+          subIds = (data || []).map((r: any) => r.id);
+        } else if (sm[1] === "sub") subIds = [sid];
+        if (sm[1] === "cat") {
+          const { data } = await supabase.from("subcategories").select("id, name, image_url, category_id").eq("category_id", sid).eq("active", true).ilike("name", `%${q}%`).limit(20);
+          subs = data || [];
+        }
+        if (sm[1] !== "ss" && subIds.length) {
+          const { data } = await supabase.from("sub_sub_categories").select("id, name, image_url, subcategory_id").in("subcategory_id", subIds).eq("active", true);
+          const all = data || [];
+          ssIds = all.map((r: any) => r.id);
+          sss = all.filter((r: any) => String(r.name || "").toLowerCase().includes(q.toLowerCase())).slice(0, 20);
+        } else if (sm[1] === "ss") ssIds = [sid];
+        const ors: string[] = [];
+        if (sm[1] === "cat") ors.push(`category_id.eq.${sid}`);
+        if (subIds.length) ors.push(`subcategory_id.in.(${subIds.join(",")})`);
+        if (ssIds.length) ors.push(`sub_sub_category_id.in.(${ssIds.join(",")})`);
+        let products: any[] = [];
+        if (ors.length) {
+          const { data, error } = await supabase.from("products").select("id, name, image_url, price, store_type, min_quantity, available")
+            .eq("available", true).ilike("name", `%${q}%`).or(ors.join(",")).limit(40);
+          if (error) console.error("[SEARCH] scoped products:", error);
+          products = data || [];
+        }
+        return res.json({ products, categories: [], subcategories: subs, subSubCategories: sss });
+      }
+
       const [productsRes, categoriesRes, subcategoriesRes, subSubCategoriesRes] = await Promise.all([
         supabase.from("products").select("id, name, image_url, price, store_type, min_quantity, available")
           .eq("available", true).ilike("name", `%${q}%`).limit(20), // [FIX] جدول products لا يملك عمود active — الصحيح available

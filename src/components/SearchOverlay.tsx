@@ -46,9 +46,12 @@ export interface SearchOverlayProps {
   setCheckoutQuantity: (val: number) => void;
   fmtPrice: (usd: number, decimals?: number) => string;
   theme: any;
+  /** بحث محصور داخل قسم (cat:<id> | sub:<id> | ss:<id>) بكامل عمقه */
+  scope?: string;
+  placeholder?: string;
 }
 
-export default function SearchOverlay({ onClose, navigateTo, user, setCheckoutQuantity, fmtPrice, theme }: SearchOverlayProps) {
+export default function SearchOverlay({ onClose, navigateTo, user, setCheckoutQuantity, fmtPrice, theme, scope, placeholder }: SearchOverlayProps) {
   const [q, setQ] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [results, setResults] = React.useState<{
@@ -82,7 +85,7 @@ export default function SearchOverlay({ onClose, navigateTo, user, setCheckoutQu
     }
     setLoading(true);
     const timer = setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(query)}`)
+      fetch(`/api/search?q=${encodeURIComponent(query)}${scope ? `&scope=${encodeURIComponent(scope)}` : ""}`)
         .then(res => res.json())
         .then(data => setResults({
           products: Array.isArray(data?.products) ? data.products : [],
@@ -94,7 +97,7 @@ export default function SearchOverlay({ onClose, navigateTo, user, setCheckoutQu
         .finally(() => setLoading(false));
     }, 350);
     return () => clearTimeout(timer);
-  }, [q]);
+  }, [q, scope]);
 
   const openProduct = (prod: SearchProduct) => {
     if (prod.available === false) return;
@@ -153,7 +156,7 @@ export default function SearchOverlay({ onClose, navigateTo, user, setCheckoutQu
           type="text"
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="ابحث عن منتج أو قسم..."
+          placeholder={placeholder || "ابحث عن منتج أو قسم..."}
           className="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400"
         />
         {q.length > 0 && (

@@ -116,6 +116,7 @@ import HomePage from "./pages/HomePage";
 import EntryPopupModal from "./components/EntryPopupModal";
 import GooglePhoneGateModal from "./components/GooglePhoneGateModal";
 import SubcategoriesPage from "./pages/SubcategoriesPage";
+import FloatingContact from "./components/FloatingContact";
 import SubSubCategoriesPage from "./pages/SubSubCategoriesPage";
 import ProductsPage from "./pages/ProductsPage";
 import IdentityVerificationPage from "./pages/IdentityVerificationPage";
@@ -2507,6 +2508,36 @@ export default function App() {
   const BottomNav = () => {
     const pendingOrders = orders.filter((o: any) => o.status === "pending" || o.status === "pending_admin" || o.status === "processing").length;
     const unreadMsgs = user?.unread_support_count || 0;
+    // [NAV-STYLE] الأسلوب الجديد: دفعاتي ← شحن الرصيد ← الرئيسية ← طلباتي ← حسابي، والعنصر النشط يرتفع داخل دائرة ملوّنة
+    if (appearance.bottom_nav_style === "modern") {
+      const onPayments = activeTab === "profile" && view.type === "payments";
+      const items: { key: string; label: string; icon: React.ReactNode; active: boolean; badge?: number; go: () => void }[] = [
+        { key: "payments", label: "دفعاتي", icon: <Wallet size={21} />, active: onPayments, go: () => { setCheckoutOrderResult(null); setActiveTab("profile"); setView({ type: "payments" }); } },
+        { key: "wallet", label: "شحن الرصيد", icon: <ChargeIcon size={23} />, active: activeTab === "wallet", go: () => { setCheckoutOrderResult(null); setActiveTab("wallet"); setView({ type: "main" }); } },
+        { key: "home", label: "الرئيسية", icon: <Home size={22} />, active: activeTab === "home", go: () => { try { sessionStorage.removeItem("checkoutPageProduct"); } catch {}; setCheckoutOrderResult(null); setActiveTab("home"); setView({ type: "main" }); setViewHistory([]); } },
+        { key: "orders", label: "الطلبات", icon: <ShoppingBag size={21} />, active: activeTab === "orders", badge: pendingOrders, go: () => { setCheckoutOrderResult(null); setActiveTab("orders"); setView({ type: "main" }); } },
+        { key: "profile", label: "حسابي", icon: <User size={21} />, active: activeTab === "profile" && !onPayments, badge: unreadMsgs, go: () => { setCheckoutOrderResult(null); setActiveTab("profile"); setView({ type: "main" }); } },
+      ];
+      return (
+        <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-gray-100 flex items-end justify-around z-40 px-1">
+          {items.map(it => (
+            <button key={it.key} onClick={it.go} className="flex-1 flex flex-col items-center justify-end h-full pb-1.5 gap-0.5 min-w-0">
+              <div className={`relative flex items-center justify-center transition-all duration-200 ${it.active ? "-translate-y-3" : ""}`}>
+                {it.active ? (
+                  <div className="bg-white rounded-full p-1 shadow-md">
+                    <div className="w-11 h-11 rounded-full bg-brand flex items-center justify-center" style={{ color: "var(--brand-contrast, #fff)" }}>{it.icon}</div>
+                  </div>
+                ) : <div className="w-8 h-8 flex items-center justify-center text-gray-400">{it.icon}</div>}
+                {!!it.badge && it.badge > 0 && (
+                  <span className="absolute top-0 -right-0.5 bg-red-500 text-white text-[9px] font-bold rounded-full w-[18px] h-[18px] flex items-center justify-center leading-none border-2 border-white z-10">{it.badge > 9 ? "9+" : it.badge}</span>
+                )}
+              </div>
+              <span className={`text-[10px] truncate max-w-full ${it.active ? "font-black text-brand -mt-2" : "font-medium text-gray-400"}`}>{it.label}</span>
+            </button>
+          ))}
+        </nav>
+      );
+    }
     return (
     <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-gray-100 flex items-center justify-around z-40">
       <button 
@@ -3201,6 +3232,9 @@ export default function App() {
       </AnimatePresence>
 
       <BottomNav />
+      {view.type !== "chat" && (
+        <FloatingContact appearance={appearance} whatsappLink={whatsappLink} onSupport={() => { setActiveTab("profile"); setView({ type: "chat" }); }} />
+      )}
 
       {/* PWA Install Banner */}
       <AnimatePresence>

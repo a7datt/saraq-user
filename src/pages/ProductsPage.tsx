@@ -4,6 +4,7 @@ import { ArrowRight, ShoppingBag, Star } from "lucide-react";
 import { motion } from "motion/react";
 import { Product, StoreAppearance } from "../types";
 import OptimizedImage from "../components/OptimizedImage";
+import SearchOverlay from "../components/SearchOverlay";
 import { ratioToClass, gridColsClass, itemCardChrome, DEFAULT_APPEARANCE, useIsMobileViewport, itemGapClass } from "../utils/useStoreAppearance";
 
 export interface ProductsPageProps {
@@ -66,6 +67,19 @@ export default function ProductsPage(props: ProductsPageProps) {
         </button>
         <h2 className="text-xl font-bold text-gray-800 clr-title">{view.data}</h2>
       </div>
+      {appearance.category_search_enabled !== false && view.id != null && (
+        <SearchOverlay
+          key={String(view.id) + String(view.type)}
+          onClose={() => {}}
+          navigateTo={navigateTo}
+          user={user}
+          setCheckoutQuantity={setCheckoutQuantity}
+          fmtPrice={fmtPrice}
+          theme={theme}
+          scope={view.fromCategory ? `cat:${view.id}` : view.fromSubSub ? `ss:${view.id}` : `sub:${view.id}`}
+          placeholder="ابحث داخل هذا القسم..."
+        />
+      )}
       {products.length === 0 && pageLoading ? (
         useGridLayout ? (
           <div className={`grid ${prodGridCls} ${itemGapClass(appearance, "gap-3")}`}>
