@@ -2375,11 +2375,14 @@ export default function App() {
         <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: hdrBg, color: fg, borderBottom: (isClassicMode && !isDarkMode) || (isWhiteSite && !isDarkMode) ? "1px solid #f1f1f1" : (isClassicMode ? "1px solid #1a1a1a" : undefined) }}>
           {BackBtn}
           {LogoBlock}
-          {appearance.store_name && <span className="flex-1 min-w-0 truncate font-black text-base px-1 text-left" dir="auto">{appearance.store_name}</span>}
-          {!appearance.store_name && <span className="flex-1" />}
-          {NotifBtn}
-          {RankBtn}
-          {BalanceModernBlock}
+          {appearance.store_name && <span className="min-w-0 truncate font-black text-base px-1" dir="auto">{appearance.store_name}</span>}
+          {isClassicMode ? BalanceModernBlock : null}
+          <span className="flex-1" />
+          {isClassicMode ? null : NotifBtn}
+          {isClassicMode ? null : RankBtn}
+          {isClassicMode ? null : BalanceModernBlock}
+          {isClassicMode ? NotifBtn : null}
+          {isClassicMode ? RankBtn : null}
           {MenuBtn}
         </header>
       );
