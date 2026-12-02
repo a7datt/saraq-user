@@ -797,3 +797,44 @@ html[data-ui="modern"] .text-cat-name, html[data-ui="modern"] .text-sub-name, ht
    ====================================================================== */
 html[data-ui="modern"] .checkout-card { border-radius: 1.5rem !important; }
 
+
+/* ======================================================================
+   [DS-MODERN-FINAL] جولة أخيرة من التناسق: عناوين صغيرة، أيقونات، مسافات
+   ====================================================================== */
+
+/* [DS-MODERN] اختفاء الشعارات العلوية في الصفحات الداخلية (يبقى الهيدر وحده) */
+html[data-ui="modern"] main > div h2.text-xl.font-bold.text-gray-800:first-child,
+html[data-ui="modern"] main > div h2.text-2xl.font-bold.text-gray-800:first-child { padding-right: 0.25rem; }
+
+/* [DS-MODERN] فقّاعة العملة أسفل القائمة الجانبية: أعرض وبظل ناعم */
+html[data-ui="modern"] .drawer-currency-pill { padding: .6rem 1.25rem; border-radius: 9999px; }
+
+/* [DS-MODERN] بطاقات صفحة المحفظة الملوّنة قابلة للتمرير بتباعد متجانس */
+html[data-ui="modern"] .wallet-cards-scroll { gap: 0.75rem; }
+html[data-ui="modern"] .wallet-cards-scroll > div { flex: 0 0 44%; min-width: 150px; border-radius: 0.75rem; }
+
+/* [DS-MODERN] "بحث" placeholder محاذاة يمين موحدة */
+html[data-ui="modern"] input[placeholder="بحث"],
+html[data-ui="modern"] input[placeholder^="ابحث"] { text-align: right; font-size: 0.9375rem; }
+
+/* [DS-MODERN] أشرطة المعلومات في صفحات التفاصيل (مثل الطلب): صفوف رمادية مدوّرة */
+html[data-ui="modern"] .info-row { background: var(--sq-field-bg); border-radius: 1rem; padding: .85rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+
+/* [DS-MODERN] زر "تقديم الطلب" / "تحقق" / إلخ: عرض كامل، حبّة، فاتح عند التعطيل */
+html[data-ui="modern"] button[type="submit"]:not(.sq-keep), 
+html[data-ui="modern"] form button.w-full { border-radius: 9999px !important; min-height: 52px; }
+
+/* [DS-MODERN] تحسين فواصل الأقسام داخل القائمة الجانبية: لا حواجز */
+html[data-ui="modern"] .drawer-divider { display: none !important; }
+
+/* [DS-MODERN] أزرار حذف/مسح/إلغاء عامة بإطار أحمر موحّد */
+html[data-ui="modern"] button[class*="border-red"]:not(.sq-keep) { border-radius: 9999px !important; min-height: 44px; }
+
+/* [DS-MODERN] بطاقات الفلترة بحاجة إلى حد أدنى من العرض */
+html[data-ui="modern"] .filter-pill { min-width: 90px; }
+
+/* ===== [DS] توحيد المسافة بين الصفحة والهيدر: top padding ثابت ===== */
+main { padding-top: 5rem; }
+
+/* ===== [DS-MODERN] اسم المتجر في هيدر الأسلوب الجديد: حجم موحد ===== */
+html[data-ui="modern"] .sq-header > span { font-size: 1.125rem; }
