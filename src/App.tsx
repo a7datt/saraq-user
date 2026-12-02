@@ -2308,7 +2308,43 @@ export default function App() {
   const openRanksPage = () => { setActiveTab("profile"); setView({ type: "ranks" }); setNotificationsOpen(false); setIsDrawerOpen(false); };
   const unreadNotifCount = (Array.isArray(notifications) ? notifications : []).filter(n => !n.is_read).length;
 
-  const Header = () => (
+  const Header = () => {
+    // [HEADER-STYLE] الأسلوب الجديد: شعار ← اسم المتجر ← إشعارات ← رتبة ← (+) والرصيد ← القائمة، على لون المتجر
+    if (appearance.header_style === "modern") {
+      const fg = "var(--brand-contrast, #fff)";
+      const balText = user ? (currency !== "USD" && sypRate > 0
+        ? `${currentCurrencySymbol} ${Math.round(user.balance * sypRate).toLocaleString("en-US")}`
+        : `$ ${user.balance.toFixed(3)}`) : "";
+      return (
+        <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: "var(--brand)", color: fg }}>
+          <AnimatedLogo imageUrl={appearance.logo_url} size={40} onClick={() => { setActiveTab("home"); setView({ type: "main" }); }} />
+          <span className="flex-1 min-w-0 truncate font-black text-base px-1 text-left" dir="auto">{appearance.store_name || "Saraqib Store"}</span>
+          <div className="relative inline-flex">
+            <button onClick={() => setNotificationsOpen(true)} className="p-1.5 rounded-full" aria-label="الإشعارات"><Bell size={24} fill="currentColor" /></button>
+            {unreadNotifCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 rounded-full flex items-center justify-center pointer-events-none z-10">
+                <span className="text-white text-[10px] font-black leading-none px-1">{unreadNotifCount > 9 ? "9+" : unreadNotifCount}</span>
+              </span>
+            )}
+          </div>
+          {user && (
+            <button onClick={openRanksPage} className="w-9 h-9 flex items-center justify-center rank-badge-glow rounded-full" aria-label="رتبتي" title={rankInfo?.current?.name || "الرتب"} style={{ ["--rank-color" as any]: rankInfo?.current?.color || "#fff" }}>
+              {rankInfo?.current?.image_url ? <OptimizedImage src={rankInfo.current.image_url} width={64} height={64} alt="" className="w-full h-full object-contain" eager /> : <Award size={22} />}
+            </button>
+          )}
+          {user && (
+            <div className="flex items-center gap-1.5">
+              <button onClick={() => { setCheckoutOrderResult(null); setActiveTab("wallet"); setView({ type: "main" }); }} className="w-7 h-7 rounded-full bg-white flex items-center justify-center active:scale-90" aria-label="شحن الرصيد">
+                <Plus size={18} strokeWidth={3} style={{ color: "var(--brand)" }} />
+              </button>
+              <span className="font-bold text-sm whitespace-nowrap clr-balance">{balText}</span>
+            </div>
+          )}
+          <button onClick={() => setIsDrawerOpen(true)} className="p-1.5 rounded-full" aria-label="القائمة"><Menu size={28} strokeWidth={3} /></button>
+        </header>
+      );
+    }
+    return (
     <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 flex items-center justify-between px-3 z-40 sq-header">
       {/* الجهة اليمنى (RTL: أول عنصر = أقصى اليمين): القائمة ← شارة الرتبة ← الإشعارات */}
       <div className="flex items-center gap-1">
@@ -2380,7 +2416,8 @@ export default function App() {
         <AnimatedLogo imageUrl={appearance.logo_url} size={40} onClick={() => { setActiveTab("home"); setView({ type: "main" }); }} />
       </div>
     </header>
-  );
+    );
+  };
 
   const NotificationPanel = () => (
     <AnimatePresence>
