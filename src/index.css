@@ -701,12 +701,15 @@ button.w-full.bg-\[var\(--brand\)\]:not(.sq-keep) { border-radius:9999px !import
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not(.sq-keep):not(.ui-keep),
 select:not(.sq-keep):not(.ui-keep) { min-height:44px; }
 
-/* [DS-MODERN] الأسلوب الجديد: اصبغ كل الأزرار الملوّنة بشكل حبّة ثابت */
-html[data-ui="modern"] button.rounded-lg:not(.sq-keep),
-html[data-ui="modern"] button.rounded-xl:not(.sq-keep) { border-radius:9999px !important; }
-/* اجعل البطاقات في الأسلوب الجديد ذات زوايا أوسع */
-html[data-ui="modern"] .bg-white.rounded-lg, html[data-ui="modern"] .bg-white.rounded-xl { border-radius:1rem !important; }
-html[data-ui="modern"] .bg-gray-50.rounded-lg { border-radius:9999px !important; }
+/* [DS-MODERN] تناسق الأزرار الصغيرة (وليس بطاقات الأقسام/المنتجات التي يُطبَّق عليها rounded-lg أيضاً)
+   — نستهدف فقط الأزرار المسطّحة الضيقة المعروفة بوضع (px-3/px-4) ونترك البطاقات بشكلها */
+html[data-ui="modern"] button.rounded-lg.px-3:not(.sq-keep),
+html[data-ui="modern"] button.rounded-lg.px-4:not(.sq-keep),
+html[data-ui="modern"] button.rounded-xl.px-3:not(.sq-keep),
+html[data-ui="modern"] button.rounded-xl.px-4:not(.sq-keep) { border-radius: 9999px !important; }
+/* بطاقات بيضاء عادية في الصفحات الداخلية فقط (ليست بطاقات الأقسام التي لها خلفية خاصة) */
+html[data-ui="modern"] .sq-card, html[data-ui="modern"] div.sq-card-tight { border-radius:1rem !important; }
+html[data-ui="modern"] .bg-gray-50.rounded-lg.px-3 { border-radius: 9999px !important; }
 
 /* [DS-MODERN] حقول التاريخ والاختيارات السفلية بنفس ارتفاع أزرار الحبّة */
 html[data-ui="modern"] input[type="date"] { min-height:52px; }
@@ -850,15 +853,13 @@ html[data-ui="modern"] .sq-header > span { font-size: 1.125rem; }
   .sq-page, main > div { max-width: 1000px; }
   /* الهيدر يبقى بعرض كامل، لكن محتواه بنفس العرض المحدود */
   .sq-header { padding-left: calc((100vw - 1000px) / 2 + 1rem) !important; padding-right: calc((100vw - 1000px) / 2 + 1rem) !important; }
-  /* الأزرار السفلية تبقى بعرض كامل، لكن محتواها بنفس العرض المحدود */
-  nav.fixed.bottom-0 { max-width: 1000px; left: 50% !important; right: auto !important; transform: translateX(-50%); border-radius: 1rem 1rem 0 0; }
-  /* شبكة بطاقات طرق الدفع: عمودين على الشاشة الصغيرة، أربعة على الكمبيوتر */
-  html[data-ui="modern"] .grid.grid-cols-4 > * { min-width: 0; }
+  /* الأزرار السفلية: بعرض كامل، لكن العناصر تتوزّع داخل 1000px وسط الشاشة */
+  nav.fixed.bottom-0 { padding-left: calc((100vw - 1000px) / 2) !important; padding-right: calc((100vw - 1000px) / 2) !important; }
 }
 @media (min-width: 1280px) {
   .sq-page, main > div { max-width: 1120px; }
   .sq-header { padding-left: calc((100vw - 1120px) / 2 + 1rem) !important; padding-right: calc((100vw - 1120px) / 2 + 1rem) !important; }
-  nav.fixed.bottom-0 { max-width: 1120px; }
+  nav.fixed.bottom-0 { padding-left: calc((100vw - 1120px) / 2) !important; padding-right: calc((100vw - 1120px) / 2) !important; }
 }
 
 /* ======================================================================
@@ -876,3 +877,29 @@ html[data-ui="modern"] .sq-header > span { font-size: 1.125rem; }
    [DS-MODERN-VOUCHER-CARD] بطاقة كود الشحن: بشكل حبّة أخضر ممتلئ
    ====================================================================== */
 html[data-ui="modern"] button.bg-brand.rounded-full.py-4.px-5 { box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--brand) 70%, transparent) !important; }
+
+/* ======================================================================
+   [BUGFIX] بطاقات الأقسام/الفرعية/الفروع الفرعية/المنتجات: تحافظ على شكلها
+   المربع كما يحدّده الأدمن من نسبة الصورة (1:1, 4:3, ...). لا نُجبرها على
+   أن تصير دائرية أو حبّة.
+   ====================================================================== */
+html[data-ui="modern"] .aspect-square,
+html[data-ui="modern"] .aspect-\[4\/3\],
+html[data-ui="modern"] .aspect-\[3\/4\],
+html[data-ui="modern"] .aspect-video,
+html[data-ui="modern"] .aspect-\[9\/16\] { border-radius: 0.75rem !important; }
+
+/* بطاقات الأقسام عند «بدون بطاقات» (plain): زوايا متوسطة فقط */
+html[data-ui="modern"] .sq-grid-plain .aspect-square { border-radius: 0.75rem !important; }
+
+/* ======================================================================
+   [DS-BOTTOM-NAV] الأزرار السفلية: تباعد ثابت، ارتفاع 68px، تنسيق موحّد
+   ====================================================================== */
+nav.fixed.bottom-0 { height: 68px !important; }
+nav.fixed.bottom-0 > button { flex: 1 1 0; padding: 0 0.25rem; }
+nav.fixed.bottom-0 > button span.text-\[10px\] { font-size: 11px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
+
+/* ======================================================================
+   [BUGFIX] مع الـ data-ui=modern: زيادة الـ gap في شبكة الأقسام تمنع التقارب
+   ====================================================================== */
+html[data-ui="modern"] .grid.grid-cols-3, html[data-ui="modern"] .grid.sm\:grid-cols-4 { row-gap: 1.25rem !important; }
