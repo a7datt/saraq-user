@@ -2341,36 +2341,67 @@ export default function App() {
       const balText = user ? (currency !== "USD" && sypRate > 0
         ? `${currentCurrencySymbol} ${Math.round(user.balance * sypRate).toLocaleString("en-US")}`
         : `$ ${user.balance.toFixed(3)}`) : "";
-      return (
-        <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: hdrBg, color: fg, borderBottom: (isClassicMode && !isDarkMode) || (isWhiteSite && !isDarkMode) ? "1px solid #f1f1f1" : (isClassicMode ? "1px solid #1a1a1a" : undefined) }}>
-          {showBack && (
-            <button onClick={() => { if (view.type !== "main") navigateBack(); else { setActiveTab("home"); setView({ type: "main" }); } }} className="p-1 -mr-1 rounded-full" aria-label="رجوع"><ArrowLeft size={24} strokeWidth={2.5} /></button>
+      const NotifBtn = (
+        <div className="relative inline-flex">
+          <button onClick={() => setNotificationsOpen(true)} className="p-1.5 rounded-full" aria-label="الإشعارات"><Bell size={24} fill="currentColor" /></button>
+          {unreadNotifCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 rounded-full flex items-center justify-center pointer-events-none z-10">
+              <span className="text-white text-[10px] font-black leading-none px-1">{unreadNotifCount > 9 ? "9+" : unreadNotifCount}</span>
+            </span>
           )}
-          <AnimatedLogo imageUrl={appearance.logo_url} size={40} onClick={() => { setActiveTab("home"); setView({ type: "main" }); }} />
+        </div>
+      );
+      const RankBtn = user ? (
+        <button onClick={openRanksPage} className="w-9 h-9 flex items-center justify-center rank-badge-glow rounded-full" aria-label="رتبتي" title={rankInfo?.current?.name || "الرتب"} style={{ ["--rank-color" as any]: rankInfo?.current?.color || "#fff" }}>
+          {rankInfo?.current?.image_url ? <OptimizedImage src={rankInfo.current.image_url} width={64} height={64} alt="" className="w-full h-full object-contain" eager /> : <Award size={22} />}
+        </button>
+      ) : null;
+      const MenuBtn = (
+        <button onClick={() => setIsDrawerOpen(true)} className="p-1.5 rounded-full" aria-label="القائمة"><Menu size={28} strokeWidth={3} /></button>
+      );
+      const BackBtn = showBack ? (
+        <button onClick={() => { if (view.type !== "main") navigateBack(); else { setActiveTab("home"); setView({ type: "main" }); } }} className="p-1 -mr-1 rounded-full" aria-label="رجوع"><ArrowLeft size={24} strokeWidth={2.5} /></button>
+      ) : null;
+      const LogoBlock = <AnimatedLogo imageUrl={appearance.logo_url} size={40} onClick={() => { setActiveTab("home"); setView({ type: "main" }); }} />;
+      const NameBlock = appearance.store_name ? <span className="min-w-0 truncate font-black text-base px-1" dir="auto">{appearance.store_name}</span> : null;
+      const BalanceModernBlock = user ? (
+        <div className="flex items-center gap-1.5">
+          <button onClick={() => { setCheckoutOrderResult(null); setActiveTab("wallet"); setView({ type: "main" }); }} className="w-7 h-7 rounded-full flex items-center justify-center active:scale-90" style={{ background: plusBg }} aria-label="شحن الرصيد">
+            <Plus size={18} strokeWidth={3} style={{ color: plusFg }} />
+          </button>
+          <span className="font-bold text-sm whitespace-nowrap clr-balance">{balText}</span>
+        </div>
+      ) : null;
+      const BalanceClassicBlock = user ? (
+        <button onClick={() => { setCheckoutOrderResult(null); setActiveTab("wallet"); setView({ type: "main" }); }} className="font-bold text-sm whitespace-nowrap clr-balance px-2 py-1 active:scale-95 transition-transform" aria-label="شحن الرصيد" style={{ color: "var(--brand)" }}>{balText}</button>
+      ) : null;
+
+      if (isClassicMode) {
+        // ترتيب الأسلوب القديم (كما في صورة SH7N، RTL): شعار ← اسم ← رصيد ← فراغ ← إشعارات ← رتبة ← قائمة
+        return (
+          <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: hdrBg, color: fg, borderBottom: !isDarkMode ? "1px solid #f1f1f1" : "1px solid #1a1a1a" }}>
+            {BackBtn}
+            {LogoBlock}
+            {NameBlock}
+            {BalanceClassicBlock}
+            <span className="flex-1" />
+            {NotifBtn}
+            {RankBtn}
+            {MenuBtn}
+          </header>
+        );
+      }
+
+      return (
+        <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: hdrBg, color: fg, borderBottom: isWhiteSite && !isDarkMode ? "1px solid #f1f1f1" : undefined }}>
+          {BackBtn}
+          {LogoBlock}
           {appearance.store_name && <span className="flex-1 min-w-0 truncate font-black text-base px-1 text-left" dir="auto">{appearance.store_name}</span>}
           {!appearance.store_name && <span className="flex-1" />}
-          <div className="relative inline-flex">
-            <button onClick={() => setNotificationsOpen(true)} className="p-1.5 rounded-full" aria-label="الإشعارات"><Bell size={24} fill="currentColor" /></button>
-            {unreadNotifCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 rounded-full flex items-center justify-center pointer-events-none z-10">
-                <span className="text-white text-[10px] font-black leading-none px-1">{unreadNotifCount > 9 ? "9+" : unreadNotifCount}</span>
-              </span>
-            )}
-          </div>
-          {user && (
-            <button onClick={openRanksPage} className="w-9 h-9 flex items-center justify-center rank-badge-glow rounded-full" aria-label="رتبتي" title={rankInfo?.current?.name || "الرتب"} style={{ ["--rank-color" as any]: rankInfo?.current?.color || "#fff" }}>
-              {rankInfo?.current?.image_url ? <OptimizedImage src={rankInfo.current.image_url} width={64} height={64} alt="" className="w-full h-full object-contain" eager /> : <Award size={22} />}
-            </button>
-          )}
-          {user && (
-            <div className="flex items-center gap-1.5">
-              <button onClick={() => { setCheckoutOrderResult(null); setActiveTab("wallet"); setView({ type: "main" }); }} className="w-7 h-7 rounded-full flex items-center justify-center active:scale-90" style={{ background: plusBg }} aria-label="شحن الرصيد">
-                <Plus size={18} strokeWidth={3} style={{ color: plusFg }} />
-              </button>
-              <span className="font-bold text-sm whitespace-nowrap clr-balance">{balText}</span>
-            </div>
-          )}
-          <button onClick={() => setIsDrawerOpen(true)} className="p-1.5 rounded-full" aria-label="القائمة"><Menu size={28} strokeWidth={3} /></button>
+          {NotifBtn}
+          {RankBtn}
+          {BalanceModernBlock}
+          {MenuBtn}
         </header>
       );
     }
