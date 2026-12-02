@@ -1304,7 +1304,7 @@ const WalletChargeView: React.FC<WalletChargeViewProps> = React.memo(({
 
       {/* طرق الشحن المباشر */}
       <div className="space-y-3">
-        <h3 className="font-bold text-gray-800">طرق الشحن المباشر</h3>
+        <h3 className="font-bold text-gray-800 sq-hide-modern">طرق الشحن المباشر</h3>
         {sortedMethods.length > 0 ? (
           <div className={`grid ${gridColsClass(appearance.pay_columns_mobile, appearance.pay_columns_desktop)} ${itemGapClass(appearance, "gap-2")}`}>
             {sortedMethods.map(method => (

@@ -713,3 +713,47 @@ html[data-ui="modern"] input[type="date"] { min-height:52px; }
 
 /* [DS-MODERN] العنوان في كل صفحة يظهر أعلى اليمين بالترتيب الثابت */
 html[data-ui="modern"] .sq-pagebar h2 { font-size:1.5rem; }
+
+/* ======================================================================
+   [DS-MODERN-PAGES] تحسينات صفحات بعينها بالأسلوب الجديد لتطابق صور js4card
+   ====================================================================== */
+
+/* صفحة شحن الرصيد: البطاقة الخضراء بزوايا ناعمة ومحتوى معكوس (الأيقونة يسار) */
+html[data-ui="modern"] .ui-voucher-card {
+  background: var(--brand) !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--brand) 70%, transparent) !important;
+}
+html[data-ui="modern"] .ui-voucher-card > div:first-child { flex-direction: row-reverse; gap: 1rem; }
+
+/* عنوان "طرق الشحن المباشر" يختفي في الأسلوب الجديد (شبكة وحدها كافية) */
+html[data-ui="modern"] .sq-hide-modern { display: none !important; }
+
+/* رؤوس الصفحات: سهم الرجوع على اليمين دائماً، العنوان بعده */
+html[data-ui="modern"] .sq-pagebar { flex-direction: row-reverse; justify-content: flex-start; }
+
+/* رؤوس الصفحات: الزر الرمادي الدائري + العنوان الموحّد في كل الصفحات القديمة */
+.page-head-row, [class*="flex items-center gap-2 mb-6"]:has(> button.rounded-full) {
+  display:flex; align-items:center; gap:.5rem; margin-bottom:1rem;
+}
+
+/* [UI-MODERN] صندوق الرسائل (popup toasts) موحّد */
+html[data-ui="modern"] .toast, html[data-ui="modern"] [role="alert"] { border-radius: 1rem !important; }
+
+/* [UI-MODERN] الحقول مع أيقونة على اليمين (مثل اختر العملة والطرق) */
+html[data-ui="modern"] .select-wrap > select { padding-right: 2.5rem !important; }
+
+/* [UI-MODERN] أزرار البطاقات الخضراء الكبيرة (مثل "استرداد كود رصيد") دائماً بزوايا 1.25rem */
+html[data-ui="modern"] button[class*="bg-gradient-to"] { border-radius: 1.25rem !important; }
+
+/* [UI-MODERN] صفحة طلباتي/دفعاتي: البطاقات بزوايا كبيرة */
+html[data-ui="modern"] .space-y-3 > .bg-white.rounded-xl { border-radius: 1rem !important; }
+
+/* ===== [DS] توحيد زر "حفظ" العريض في جميع الصفحات ===== */
+button.w-full.bg-brand, button.w-full[class*="bg-\\[var\\(--brand\\)\\]"] { min-height: 52px; font-weight: 800; }
+
+/* ===== [DS] الأزرار السفلية: أبقِ الأسلوب القديم لكن مع ارتفاعات ثابتة ===== */
+html[data-ui="modern"] nav.fixed.bottom-0 { box-shadow: 0 -1px 10px -6px rgba(0,0,0,.15); }
+
+/* بطاقات الفئات/المنتجات في الأسلوب الجديد: حد لوني داكن */
+html[data-ui="modern"] .bg-white.rounded-lg.border.border-gray-100 { border-color: var(--sq-card-br) !important; }
