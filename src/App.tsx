@@ -15,6 +15,7 @@ import {
   Menu, 
   ChevronRight, 
   ChevronLeft,
+  Heart,
   Plus, 
   Image as ImageIcon,
   CheckCircle,
@@ -2310,7 +2311,8 @@ export default function App() {
 
   const Header = () => {
     // [HEADER-STYLE] الأسلوب الجديد: شعار ← اسم المتجر ← إشعارات ← رتبة ← (+) والرصيد ← القائمة، على لون المتجر
-    if (appearance.header_style === "modern") {
+    if (appearance.header_style === "modern" || appearance.ui_style === "modern") {
+      const showBack = activeTab !== "home" || view.type !== "main";
       // لون الموقع أبيض: الوضع الليلي → هيدر أسود، والنهاري → هيدر أبيض (بكتابة داكنة)
       const rawPrimary = String(appearance.primary_color || "").trim().toLowerCase();
       const isWhiteSite = rawPrimary === "#ffffff" || rawPrimary === "#fff";
@@ -2323,6 +2325,9 @@ export default function App() {
         : `$ ${user.balance.toFixed(3)}`) : "";
       return (
         <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: hdrBg, color: fg, borderBottom: isWhiteSite && !isDarkMode ? "1px solid #f1f1f1" : undefined }}>
+          {showBack && (
+            <button onClick={() => { if (view.type !== "main") navigateBack(); else { setActiveTab("home"); setView({ type: "main" }); } }} className="p-1 -mr-1 rounded-full" aria-label="رجوع"><ArrowLeft size={24} strokeWidth={2.5} /></button>
+          )}
           <AnimatedLogo imageUrl={appearance.logo_url} size={40} onClick={() => { setActiveTab("home"); setView({ type: "main" }); }} />
           <span className="flex-1 min-w-0 truncate font-black text-base px-1 text-left" dir="auto">{appearance.store_name || "Saraqib Store"}</span>
           <div className="relative inline-flex">
@@ -2633,7 +2638,7 @@ export default function App() {
   // كبيراً جداً على شاشات الجوال؛ الفرق عن الافتراضي أصبح طفيفاً (الخط الغامق فقط) بدل القفزة
   // الكبيرة في الحشو وحجم الأيقونة.
   const DrawerItem = ({ icon, label, onClick, className = "", large = false }: any) => (
-    <button onClick={onClick} className={`w-full flex items-center gap-3 transition-colors px-5 py-3 ${large ? "text-sm font-bold" : "text-[13px] font-medium"} ${isDarkMode ? "hover:bg-zinc-800" : "hover:bg-gray-50"} ${className}`}>
+    <button onClick={onClick} className={`ui-drawer-item ${className.includes("font-bold") ? "ui-active" : ""} w-full flex items-center gap-3 transition-colors px-5 py-3 ${large ? "text-sm font-bold" : "text-[13px] font-medium"} ${isDarkMode ? "hover:bg-zinc-800" : "hover:bg-gray-50"} ${className}`}>
       <span className={className ? "" : isDarkMode ? "text-zinc-400" : "text-gray-500"}>{icon}</span>
       <span>{label}</span>
     </button>
@@ -2908,6 +2913,27 @@ export default function App() {
               className={`fixed top-0 right-0 bottom-0 w-72 z-50 shadow-2xl flex flex-col ${isDarkMode ? "bg-zinc-900 text-white" : "bg-white text-gray-800"}`}
             >
               {/* ===== رأس القائمة — معلومات الحساب ===== */}
+              {appearance.ui_style === "modern" && user ? (
+              <div className="px-5 pt-10 pb-3 border-b border-gray-100 text-center">
+                <div className="w-24 h-24 rounded-full overflow-hidden mx-auto bg-[#0b1f7a] flex items-center justify-center border-4 border-white shadow-md">
+                  {user.avatar_url
+                    ? <OptimizedImage src={user.avatar_url} width={192} height={192} alt="avatar" className="w-full h-full object-cover" />
+                    : <User size={36} className="text-white" />}
+                </div>
+                <div className="flex items-center justify-center gap-2 mt-3 flex-wrap">
+                  <span className="font-black text-sm">{user.name}</span>
+                  <span className="text-[11px] font-bold text-gray-500">#{user.id}</span>
+                  {rankInfo?.current?.name && <span className="bg-gray-200 text-gray-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><Star size={10} className="text-amber-500" fill="currentColor" /> {rankInfo.current.name}</span>}
+                </div>
+                <p className="mt-2 font-black text-xl" style={{ color: "#e0361a" }} dir="ltr">{fmtPrice(Number(user.balance) || 0)}</p>
+                <div className="flex items-center justify-center gap-10 mt-4 text-gray-700">
+                  <button onClick={() => { setActiveTab("home"); setView({ type: "main" }); setHomeSortMode("favorites"); setIsDrawerOpen(false); }} aria-label="المفضلة" className="text-red-500 active:opacity-70"><Heart size={22} fill="currentColor" /></button>
+                  <button onClick={() => { setActiveTab("profile"); setView({ type: "main" }); setIsDrawerOpen(false); }} aria-label="حسابي" className="active:opacity-70"><User size={22} fill="currentColor" /></button>
+                  <button onClick={handleLogout} aria-label="تسجيل الخروج" className="active:opacity-70"><LogOut size={22} /></button>
+                </div>
+                {drawerCurrencyPill}
+              </div>
+              ) : (
               <div className="p-5 pt-10" style={{ background: "var(--drawer-header)" }}>
                 {user ? (
                   <>
@@ -2967,6 +2993,7 @@ export default function App() {
                   </div>
                 )}
               </div>
+              )}
 
               {/* ===== قائمة العناصر ===== */}
               <div className="flex-1 overflow-y-auto py-2">

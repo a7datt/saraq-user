@@ -149,14 +149,14 @@ export default function SearchOverlay({ onClose, navigateTo, user, setCheckoutQu
 
   return (
     <div ref={wrapRef} className="relative">
-      <div className="flex items-center gap-2 bg-white border border-gray-100 shadow-sm rounded-full px-4 py-2.5">
+      <div className="ui-search flex items-center gap-2 bg-white border border-gray-100 shadow-sm rounded-full px-4 py-2.5">
         <SearchIcon size={17} className="text-gray-400 shrink-0" />
         <input
           ref={inputRef}
           type="text"
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder={placeholder || "ابحث عن منتج أو قسم..."}
+          placeholder={typeof document !== "undefined" && document.documentElement.getAttribute("data-ui") === "modern" ? "بحث" : (placeholder || "ابحث عن منتج أو قسم...")}
           className="flex-1 bg-transparent outline-none text-sm text-gray-800 placeholder-gray-400"
         />
         {q.length > 0 && (

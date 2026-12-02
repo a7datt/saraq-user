@@ -45,6 +45,7 @@ export const DEFAULT_APPEARANCE: StoreAppearance = {
   social_links: [],
   bottom_nav_style: "classic",
   header_style: "classic",
+  ui_style: "classic",
   store_name: "",
 };
 
@@ -172,6 +173,7 @@ export const applyThemeToDocument = (appearance: StoreAppearance) => {
   }
 
   root.classList.toggle("dark", resolvedMode === "dark");
+  root.setAttribute("data-ui", appearance.ui_style === "modern" ? "modern" : "classic");
 
   // If the admin's chosen color is pure black or white, resolve it per the
   // active mode (black -> white in dark mode, white -> black in light mode).

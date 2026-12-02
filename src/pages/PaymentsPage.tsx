@@ -368,8 +368,25 @@ const PaymentsPage = ({ setView, transactions, orders = [], user, fmtPrice, paym
           const img = methodImage(t.method_name);
           const open = expandedId === t.id;
           const dt = new Date(t.created_at);
+          const modernUi = typeof document !== "undefined" && document.documentElement.getAttribute("data-ui") === "modern";
           return (
-            <div key={t.id} className="relative bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm">
+            <React.Fragment key={t.id}>
+            {modernUi && (
+              <button onClick={() => setExpandedId(open ? null : t.id)}
+                className="w-full flex items-center justify-between gap-2 rounded-2xl px-4 py-4 text-white active:scale-[0.99] transition-transform"
+                style={{ background: "var(--brand)", color: "var(--brand-contrast, #fff)" }}>
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="font-black text-sm" dir="ltr">{money(t.amount)}</span>
+                  <span className="font-bold text-sm truncate">{t.method_name}</span>
+                </span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span className="font-bold text-sm">{st.label}</span>
+                  <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><ChevronDown size={18} className={`transition-transform ${open ? "rotate-180" : ""}`} /></span>
+                </span>
+              </button>
+            )}
+            {(!modernUi || open) && (
+            <div className="relative bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm">
               <div className={`absolute top-0 bottom-0 right-0 w-1 ${st.bar}`} />
               <div
                 onClick={() => setExpandedId(open ? null : t.id)}
@@ -520,6 +537,8 @@ const PaymentsPage = ({ setView, transactions, orders = [], user, fmtPrice, paym
                 </div>
               )}
             </div>
+            )}
+            </React.Fragment>
           );
         })}
         {filteredTransactions.length === 0 && (

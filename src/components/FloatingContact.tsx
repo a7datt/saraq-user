@@ -26,6 +26,7 @@ const CYAN = "#1ee8f2";
 export default function FloatingContact({ appearance, whatsappLink, onSupport }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
+  const modern = appearance.ui_style === "modern";
   const showSupport = appearance.floating_support_enabled !== false;
   const showSocial = appearance.floating_social_enabled !== false;
   const links = (Array.isArray(appearance.social_links) ? appearance.social_links : []).filter(l => l && /^https?:\/\//i.test(l.url));
@@ -61,12 +62,12 @@ export default function FloatingContact({ appearance, whatsappLink, onSupport }:
         </div>
       )}
       {showSupport && (
-        <button onClick={() => { setOpen(false); onSupport(); }} aria-label="الدعم الفني" className={circle} style={{ background: CYAN, color: "#05242a" }}>
+        <button onClick={() => { setOpen(false); onSupport(); }} aria-label="الدعم الفني" className={circle} style={modern ? { background: "var(--brand)", color: "var(--brand-contrast, #fff)" } : { background: CYAN, color: "#05242a" }}>
           <Headphones size={20} />
         </button>
       )}
       {showSocial && (
-        <button onClick={() => setOpen(o => !o)} aria-label="مواقع التواصل" className={circle} style={{ background: CYAN, color: "#05242a" }}>
+        <button onClick={() => setOpen(o => !o)} aria-label="مواقع التواصل" className={circle} style={modern ? { background: "var(--brand)", color: "var(--brand-contrast, #fff)" } : { background: CYAN, color: "#05242a" }}>
           {open ? <X size={20} /> : <MoreHorizontal size={22} />}
         </button>
       )}

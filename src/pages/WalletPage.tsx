@@ -1287,11 +1287,11 @@ const WalletChargeView: React.FC<WalletChargeViewProps> = React.memo(({
 
   return (
     <div className="px-4 space-y-6 pb-20">
-      <h2 className="text-2xl font-bold text-gray-800 mb-1 clr-title">شحن الرصيد</h2>
+      <h2 className="text-2xl font-bold text-gray-800 mb-1 clr-title">{document.documentElement.getAttribute("data-ui") === "modern" ? "إضافة رصيد" : "شحن الرصيد"}</h2>
 
       {/* بطاقة استرداد كود الرصيد */}
       <button onClick={() => setView({ type: "voucher_redeem" })}
-        className="w-full bg-gradient-to-r from-brand to-brand-soft p-5 rounded-lg text-white shadow-lg shadow-brand-soft flex items-center justify-between active:scale-[0.98] transition-transform">
+        className="w-full bg-gradient-to-r from-brand to-brand-soft p-5 rounded-lg ui-voucher-card text-white shadow-lg shadow-brand-soft flex items-center justify-between active:scale-[0.98] transition-transform">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center shrink-0"><Ticket size={26} /></div>
           <div className="text-right">

@@ -523,3 +523,63 @@ body { font-weight: 500; }
 @media (prefers-reduced-motion: reduce) {
   .saraqib-marquee-track { animation-duration: 120s !important; }
 }
+
+/* ===== [UI-MODERN] الأسلوب العام الجديد — يُفعَّل فقط عند html[data-ui="modern"] ===== */
+html[data-ui="modern"] {
+  --ui-field: #ebf0ee;
+  --ui-card-border: #e3e8e6;
+}
+html[data-ui="modern"].dark { --ui-field: #1c2321; --ui-card-border: #2a3330; }
+
+/* الحقول: شكل حبّة بخلفية رمادية مخضرّة بلا حدود */
+html[data-ui="modern"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not(.ui-keep),
+html[data-ui="modern"] select:not(.ui-keep) {
+  background-color: var(--ui-field) !important;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+html[data-ui="modern"] textarea:not(.ui-keep) {
+  background-color: var(--ui-field) !important;
+  border: 1px solid transparent !important;
+  border-radius: 1.5rem !important;
+  box-shadow: none !important;
+}
+html[data-ui="modern"] input:focus,
+html[data-ui="modern"] textarea:focus,
+html[data-ui="modern"] select:focus { border-color: var(--brand) !important; }
+
+/* أزرار الإجراء الرئيسية بعرض كامل: حبّة بظل ناعم */
+html[data-ui="modern"] button.bg-brand.w-full,
+html[data-ui="modern"] button[type="submit"].bg-brand {
+  border-radius: 9999px !important;
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+
+/* الأسعار بالأحمر المائل للبرتقالي في القوائم (ما لم يحدد الأدمن لوناً مخصصاً) */
+html[data-ui="modern"] .clr-price { color: #d93a1a; font-weight: 800; }
+
+/* شريط البحث */
+html[data-ui="modern"] .ui-search {
+  background: var(--ui-field) !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 9999px !important;
+  padding: 0.95rem 1.25rem !important;
+  flex-direction: row-reverse;
+}
+html[data-ui="modern"] .ui-search input { background: transparent !important; text-align: right; border: none !important; }
+
+/* بطاقات القائمة الجانبية */
+html[data-ui="modern"] .ui-drawer-item {
+  margin: 0.5rem 1rem !important;
+  width: calc(100% - 2rem) !important;
+  background: #fff;
+  border: 1px solid var(--ui-card-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  padding: 0.85rem 1rem !important;
+}
+html[data-ui="modern"].dark .ui-drawer-item { background: #111; }
+html[data-ui="modern"] .ui-drawer-item.ui-active { background: color-mix(in srgb, var(--brand) 14%, #fff); border-color: color-mix(in srgb, var(--brand) 40%, #fff); }
+html[data-ui="modern"] .ui-voucher-card { background: var(--brand) !important; border-radius: 1.25rem !important; box-shadow: none !important; color: var(--brand-contrast, #fff); }
