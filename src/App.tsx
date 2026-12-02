@@ -2311,33 +2311,14 @@ export default function App() {
 
   const Header = () => {
     // [HEADER-STYLE] الأسلوب الجديد: شعار ← اسم المتجر ← إشعارات ← رتبة ← (+) والرصيد ← القائمة، على لون المتجر
-    if (appearance.header_style === "modern" || appearance.header_style === "classic" || appearance.ui_style === "modern") {
+    if (appearance.header_style === "modern" || appearance.ui_style === "modern") {
       const showBack = activeTab !== "home" || view.type !== "main";
-      // الأسلوب القديم: خلفية داكنة (تتبع الوضع) + لمسات بلون المتجر
-      // الأسلوب الجديد: خلفية بلون المتجر كامل + كتابة بلون متباين
-      const isClassicMode = appearance.header_style === "classic" && appearance.ui_style !== "modern";
       const rawPrimary = String(appearance.primary_color || "").trim().toLowerCase();
       const isWhiteSite = rawPrimary === "#ffffff" || rawPrimary === "#fff";
-      let hdrBg: string, fg: string, plusFg: string, plusBg: string;
-      if (isClassicMode) {
-        // أسلوب قديم: داكن دائماً مع لمسات بلون المتجر — يطابق صورة SH7N المرسلة
-        hdrBg = isDarkMode ? "#0f0f0f" : "#ffffff";
-        fg = isDarkMode ? "#ffffff" : "#111111";
-        plusFg = "var(--brand-contrast, #fff)";
-        plusBg = "var(--brand)";
-      } else if (isWhiteSite) {
-        // لون الموقع أبيض: الوضع الليلي → هيدر أسود، والنهاري → هيدر أبيض (بكتابة داكنة)
-        hdrBg = isDarkMode ? "#000000" : "#ffffff";
-        fg = isDarkMode ? "#ffffff" : "#111111";
-        plusFg = isDarkMode ? "#000000" : "#ffffff";
-        plusBg = isDarkMode ? "#ffffff" : "#111111";
-      } else {
-        // أسلوب جديد: خلفية بلون المتجر
-        hdrBg = "var(--brand)";
-        fg = "var(--brand-contrast, #fff)";
-        plusFg = "var(--brand)";
-        plusBg = "#ffffff";
-      }
+      const hdrBg = isWhiteSite ? (isDarkMode ? "#000000" : "#ffffff") : "var(--brand)";
+      const fg = isWhiteSite ? (isDarkMode ? "#ffffff" : "#111111") : "var(--brand-contrast, #fff)";
+      const plusFg = isWhiteSite ? (isDarkMode ? "#000000" : "#ffffff") : "var(--brand)";
+      const plusBg = isWhiteSite ? (isDarkMode ? "#ffffff" : "#111111") : "#ffffff";
       const balText = user ? (currency !== "USD" && sypRate > 0
         ? `${currentCurrencySymbol} ${Math.round(user.balance * sypRate).toLocaleString("en-US")}`
         : `$ ${user.balance.toFixed(3)}`) : "";
@@ -2375,22 +2356,6 @@ export default function App() {
       const BalanceClassicBlock = user ? (
         <button onClick={() => { setCheckoutOrderResult(null); setActiveTab("wallet"); setView({ type: "main" }); }} className="font-bold text-sm whitespace-nowrap clr-balance px-2 py-1 active:scale-95 transition-transform" aria-label="شحن الرصيد" style={{ color: "var(--brand)" }}>{balText}</button>
       ) : null;
-
-      if (isClassicMode) {
-        // ترتيب الأسلوب القديم (كما في صورة SH7N، RTL): شعار ← اسم ← رصيد ← فراغ ← إشعارات ← رتبة ← قائمة
-        return (
-          <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: hdrBg, color: fg, borderBottom: !isDarkMode ? "1px solid #f1f1f1" : "1px solid #1a1a1a" }}>
-            {BackBtn}
-            {LogoBlock}
-            {NameBlock}
-            {BalanceClassicBlock}
-            <span className="flex-1" />
-            {NotifBtn}
-            {RankBtn}
-            {MenuBtn}
-          </header>
-        );
-      }
 
       return (
         <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: hdrBg, color: fg, borderBottom: isWhiteSite && !isDarkMode ? "1px solid #f1f1f1" : undefined }}>
