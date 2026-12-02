@@ -2313,7 +2313,7 @@ export default function App() {
     // [HEADER-STYLE] الأسلوب الجديد: شعار ← اسم المتجر ← إشعارات ← رتبة ← (+) والرصيد ← القائمة، على لون المتجر
     if (appearance.header_style === "modern" || appearance.header_style === "classic" || appearance.ui_style === "modern") {
       const showBack = activeTab !== "home" || view.type !== "main";
-      const isClassicMode = appearance.header_style === "classic" && appearance.ui_style !== "modern";
+      const isClassicMode = appearance.header_style === "classic";
       const rawPrimary = String(appearance.primary_color || "").trim().toLowerCase();
       const isWhiteSite = rawPrimary === "#ffffff" || rawPrimary === "#fff";
       let hdrBg: string, fg: string, plusFg: string, plusBg: string;
@@ -2347,9 +2347,18 @@ export default function App() {
         </div>
       );
       const RankBtn = user ? (
-        <button onClick={openRanksPage} className="w-9 h-9 flex items-center justify-center rank-badge-glow rounded-full" aria-label="رتبتي" title={rankInfo?.current?.name || "الرتب"} style={{ ["--rank-color" as any]: rankInfo?.current?.color || "#fff" }}>
-          {rankInfo?.current?.image_url ? <OptimizedImage src={rankInfo.current.image_url} width={64} height={64} alt="" className="w-full h-full object-contain" eager /> : <Award size={22} />}
-        </button>
+        isClassicMode ? (
+          <button onClick={openRanksPage} className="flex flex-col items-center justify-center px-1 active:scale-95 transition-transform" aria-label="رتبتي" title={rankInfo?.current?.name || "الرتب"} style={{ ["--rank-color" as any]: rankInfo?.current?.color || "var(--brand)" }}>
+            <span className="w-8 h-8 flex items-center justify-center rank-badge-glow rounded-full">
+              {rankInfo?.current?.image_url ? <OptimizedImage src={rankInfo.current.image_url} width={64} height={64} alt="" className="w-full h-full object-contain" eager /> : <Award size={20} />}
+            </span>
+            <span className="text-[9px] font-black leading-none mt-0.5 max-w-[64px] truncate" style={{ color: rankInfo?.current?.color || undefined }}>{rankInfo?.current?.name || "الرتب"}</span>
+          </button>
+        ) : (
+          <button onClick={openRanksPage} className="w-9 h-9 flex items-center justify-center rank-badge-glow rounded-full" aria-label="رتبتي" title={rankInfo?.current?.name || "الرتب"} style={{ ["--rank-color" as any]: rankInfo?.current?.color || "#fff" }}>
+            {rankInfo?.current?.image_url ? <OptimizedImage src={rankInfo.current.image_url} width={64} height={64} alt="" className="w-full h-full object-contain" eager /> : <Award size={22} />}
+          </button>
+        )
       ) : null;
       const MenuBtn = (
         <button onClick={() => setIsDrawerOpen(true)} className="p-1.5 rounded-full" aria-label="القائمة"><Menu size={28} strokeWidth={3} /></button>
@@ -2376,7 +2385,7 @@ export default function App() {
           {BackBtn}
           {LogoBlock}
           {appearance.store_name && <span className="min-w-0 truncate font-black text-base px-1" dir="auto">{appearance.store_name}</span>}
-          {isClassicMode ? BalanceModernBlock : null}
+          {isClassicMode ? BalanceClassicBlock : null}
           <span className="flex-1" />
           {isClassicMode ? null : NotifBtn}
           {isClassicMode ? null : RankBtn}
