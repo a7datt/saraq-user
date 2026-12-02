@@ -947,3 +947,41 @@ html[lang="ar"] body { direction: rtl; }
    [DS-DESKTOP-GRID] على الكمبيوتر: لا نتجاوز اختيار الأدمن لعدد الأعمدة.
    الأدمن يختار عدد أعمدة الموبايل/الكمبيوتر من "مظهر المتجر" ونحن نحترمه.
    ====================================================================== */
+
+/* ======================================================================
+   [BUGFIX] إزالة الحدود الوميضية التي كانت تظهر حول شريط البحث عند التركيز
+   — تُبقى ضمنية فقط على العناصر الأساسية ولا تزحف خارج العنصر.
+   ====================================================================== */
+button:focus-visible, a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+.ui-search:focus-within { outline: none; }
+.ui-search { outline: none !important; }
+
+/* [BUGFIX] شريط البحث على الكمبيوتر: له هامش جانبي ليعبّر عن المساحة */
+@media (min-width: 768px) {
+  .ui-search { margin-inline: 0; }
+}
+
+/* ======================================================================
+   [BUGFIX-VOUCHER] بطاقة كود الشحن في صفحة شحن الرصيد: أكثر استقراراً وجمالاً
+   ====================================================================== */
+html[data-ui="modern"] button.bg-brand.rounded-full.py-4.px-5 {
+  padding: 1.25rem 1.5rem !important;
+  min-height: 72px !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--brand) 70%, transparent) !important;
+}
+html[data-ui="modern"] button.bg-brand.rounded-full.py-4.px-5 h3 { font-size: 1rem; }
+html[data-ui="modern"] button.bg-brand.rounded-full.py-4.px-5 p { font-size: 0.75rem; }
+html[data-ui="modern"] button.bg-brand.rounded-full.py-4.px-5 > div[class*="w-12"] { width: 56px !important; height: 56px !important; border-radius: 0.875rem !important; }
+
+/* ======================================================================
+   [DS-DARK-CATEGORY-NAME] في الوضع الليلي: اسم القسم الرمادي يصبح فاتحاً
+   ====================================================================== */
+.dark .text-cat-name, .dark .text-sub-name, .dark .text-subsub-name, .dark .text-prod-name { color: #e5e7eb !important; }
+.dark .text-pay-name { color: #e5e7eb !important; }
+
+/* ======================================================================
+   [DS-HEADER-POLISH] الهيدر الحديث: الشعار حجمه موحّد بلا هالة إضافية
+   ====================================================================== */
+html[data-ui="modern"] .sq-header > :first-child { flex-shrink: 0; }

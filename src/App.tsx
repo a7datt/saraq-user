@@ -2329,7 +2329,8 @@ export default function App() {
             <button onClick={() => { if (view.type !== "main") navigateBack(); else { setActiveTab("home"); setView({ type: "main" }); } }} className="p-1 -mr-1 rounded-full" aria-label="رجوع"><ArrowLeft size={24} strokeWidth={2.5} /></button>
           )}
           <AnimatedLogo imageUrl={appearance.logo_url} size={40} onClick={() => { setActiveTab("home"); setView({ type: "main" }); }} />
-          <span className="flex-1 min-w-0 truncate font-black text-base px-1 text-left" dir="auto">{appearance.store_name || "Saraqib Store"}</span>
+          {appearance.store_name && <span className="flex-1 min-w-0 truncate font-black text-base px-1 text-left" dir="auto">{appearance.store_name}</span>}
+          {!appearance.store_name && <span className="flex-1" />}
           <div className="relative inline-flex">
             <button onClick={() => setNotificationsOpen(true)} className="p-1.5 rounded-full" aria-label="الإشعارات"><Bell size={24} fill="currentColor" /></button>
             {unreadNotifCount > 0 && (
