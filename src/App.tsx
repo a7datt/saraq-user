@@ -2311,12 +2311,18 @@ export default function App() {
   const Header = () => {
     // [HEADER-STYLE] الأسلوب الجديد: شعار ← اسم المتجر ← إشعارات ← رتبة ← (+) والرصيد ← القائمة، على لون المتجر
     if (appearance.header_style === "modern") {
-      const fg = "var(--brand-contrast, #fff)";
+      // لون الموقع أبيض: الوضع الليلي → هيدر أسود، والنهاري → هيدر أبيض (بكتابة داكنة)
+      const rawPrimary = String(appearance.primary_color || "").trim().toLowerCase();
+      const isWhiteSite = rawPrimary === "#ffffff" || rawPrimary === "#fff";
+      const hdrBg = isWhiteSite ? (isDarkMode ? "#000000" : "#ffffff") : "var(--brand)";
+      const fg = isWhiteSite ? (isDarkMode ? "#ffffff" : "#111111") : "var(--brand-contrast, #fff)";
+      const plusFg = isWhiteSite ? (isDarkMode ? "#000000" : "#ffffff") : "var(--brand)";
+      const plusBg = isWhiteSite ? (isDarkMode ? "#ffffff" : "#111111") : "#ffffff";
       const balText = user ? (currency !== "USD" && sypRate > 0
         ? `${currentCurrencySymbol} ${Math.round(user.balance * sypRate).toLocaleString("en-US")}`
         : `$ ${user.balance.toFixed(3)}`) : "";
       return (
-        <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: "var(--brand)", color: fg }}>
+        <header dir="ltr" className="fixed top-0 left-0 right-0 h-16 flex items-center gap-2 px-3 z-40 sq-header" style={{ background: hdrBg, color: fg, borderBottom: isWhiteSite && !isDarkMode ? "1px solid #f1f1f1" : undefined }}>
           <AnimatedLogo imageUrl={appearance.logo_url} size={40} onClick={() => { setActiveTab("home"); setView({ type: "main" }); }} />
           <span className="flex-1 min-w-0 truncate font-black text-base px-1 text-left" dir="auto">{appearance.store_name || "Saraqib Store"}</span>
           <div className="relative inline-flex">
@@ -2334,8 +2340,8 @@ export default function App() {
           )}
           {user && (
             <div className="flex items-center gap-1.5">
-              <button onClick={() => { setCheckoutOrderResult(null); setActiveTab("wallet"); setView({ type: "main" }); }} className="w-7 h-7 rounded-full bg-white flex items-center justify-center active:scale-90" aria-label="شحن الرصيد">
-                <Plus size={18} strokeWidth={3} style={{ color: "var(--brand)" }} />
+              <button onClick={() => { setCheckoutOrderResult(null); setActiveTab("wallet"); setView({ type: "main" }); }} className="w-7 h-7 rounded-full flex items-center justify-center active:scale-90" style={{ background: plusBg }} aria-label="شحن الرصيد">
+                <Plus size={18} strokeWidth={3} style={{ color: plusFg }} />
               </button>
               <span className="font-bold text-sm whitespace-nowrap clr-balance">{balText}</span>
             </div>
