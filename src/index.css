@@ -583,3 +583,133 @@ html[data-ui="modern"] .ui-drawer-item {
 html[data-ui="modern"].dark .ui-drawer-item { background: #111; }
 html[data-ui="modern"] .ui-drawer-item.ui-active { background: color-mix(in srgb, var(--brand) 14%, #fff); border-color: color-mix(in srgb, var(--brand) 40%, #fff); }
 html[data-ui="modern"] .ui-voucher-card { background: var(--brand) !important; border-radius: 1.25rem !important; box-shadow: none !important; color: var(--brand-contrast, #fff); }
+
+/* ======================================================================
+   [DS] نظام التصميم الموحّد — ينطبق على الأسلوبين. تخصيصات لكل أسلوب لاحقاً.
+   المحاور: حجم الأزرار، نصف القطر، الحشو، الظلال، تباعد الصفحة.
+   ====================================================================== */
+:root {
+  --sq-radius-sm: 0.5rem;
+  --sq-radius-md: 0.75rem;
+  --sq-radius-lg: 1rem;
+  --sq-radius-pill: 9999px;
+  --sq-btn-h: 44px;
+  --sq-btn-h-sm: 36px;
+  --sq-btn-h-lg: 52px;
+  --sq-icon: 40px;
+  --sq-field-h: 48px;
+  --sq-gap: 0.75rem;
+  --sq-page-x: 1rem;
+  --sq-card-bg: #ffffff;
+  --sq-card-br: #eef0ef;
+  --sq-card-shadow: 0 1px 2px rgba(0,0,0,.05);
+  --sq-muted: #6b7280;
+  --sq-text: #111827;
+  --sq-field-bg: #f3f4f6;
+}
+.dark {
+  --sq-card-bg: #0e1412;
+  --sq-card-br: #1f2a26;
+  --sq-card-shadow: 0 1px 2px rgba(0,0,0,.4);
+  --sq-muted: #9ca3af;
+  --sq-text: #f3f4f6;
+  --sq-field-bg: #1a211f;
+}
+html[data-ui="modern"] { --sq-radius-md: 1rem; --sq-radius-lg: 1.25rem; --sq-field-h: 52px; }
+
+/* ===== الأزرار الموحّدة ===== */
+.sq-btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; height:var(--sq-btn-h); padding:0 1.25rem; border-radius:var(--sq-radius-pill); font-weight:800; font-size:.875rem; line-height:1; transition:transform .12s ease, opacity .12s, background .12s; white-space:nowrap; }
+.sq-btn:active:not(:disabled) { transform:scale(.97); }
+.sq-btn:disabled { opacity:.5; cursor:not-allowed; }
+.sq-btn-sm { height:var(--sq-btn-h-sm); padding:0 .9rem; font-size:.75rem; }
+.sq-btn-lg { height:var(--sq-btn-h-lg); padding:0 1.6rem; font-size:1rem; }
+.sq-btn-primary { background:var(--brand); color:var(--brand-contrast,#fff); box-shadow:0 6px 14px -6px color-mix(in srgb, var(--brand) 60%, transparent); }
+.sq-btn-secondary { background:var(--sq-field-bg); color:var(--sq-text); }
+.sq-btn-outline { background:transparent; color:var(--brand); box-shadow:inset 0 0 0 2px var(--brand); }
+.sq-btn-danger { background:#ef4444; color:#fff; }
+.sq-btn-danger-outline { background:transparent; color:#ef4444; box-shadow:inset 0 0 0 2px #fca5a5; }
+.sq-btn-block { width:100%; }
+
+/* زر أيقونة دائري موحد (Header/FAB/إجراءات) */
+.sq-icon-btn { display:inline-flex; align-items:center; justify-content:center; width:var(--sq-icon); height:var(--sq-icon); border-radius:var(--sq-radius-pill); background:var(--sq-field-bg); color:var(--sq-text); transition:transform .12s; }
+.sq-icon-btn:active { transform:scale(.92); }
+.sq-icon-btn-brand { background:var(--brand); color:var(--brand-contrast,#fff); box-shadow:0 6px 14px -6px color-mix(in srgb,var(--brand) 60%, transparent); }
+
+/* الحقل الموحّد (شكل حبّة) */
+.sq-field { height:var(--sq-field-h); border-radius:var(--sq-radius-pill); padding:0 1rem; background:var(--sq-field-bg); color:var(--sq-text); border:1px solid transparent; outline:none; width:100%; font-size:.875rem; }
+.sq-field:focus { border-color:var(--brand); }
+.sq-textarea { min-height:7rem; border-radius:var(--sq-radius-lg); padding:.9rem 1rem; background:var(--sq-field-bg); color:var(--sq-text); border:1px solid transparent; outline:none; width:100%; font-size:.875rem; }
+.sq-textarea:focus { border-color:var(--brand); }
+
+/* البطاقة الموحّدة */
+.sq-card { background:var(--sq-card-bg); border:1px solid var(--sq-card-br); border-radius:var(--sq-radius-lg); box-shadow:var(--sq-card-shadow); padding:1rem; }
+.sq-card-tight { padding:.75rem; }
+
+/* شريط رأس الصفحة: سهم رجوع + عنوان */
+.sq-pagebar { display:flex; align-items:center; gap:.5rem; padding:0 var(--sq-page-x); margin-bottom:1rem; }
+.sq-pagebar h1, .sq-pagebar h2 { font-weight:900; font-size:1.25rem; color:var(--sq-text); margin:0; }
+
+/* حاوية الصفحة */
+.sq-page { padding-left:var(--sq-page-x); padding-right:var(--sq-page-x); padding-bottom:5rem; display:flex; flex-direction:column; gap:1rem; }
+
+/* [DS] الأسلوب الجديد: اجعل كل أزرار المتجر ذات شكل حبّة وظلّ موحّد، إلا ما استُثني بوضوح */
+html[data-ui="modern"] button.bg-brand:not(.sq-keep):not(.rounded-full):not([aria-label]),
+html[data-ui="modern"] button.bg-brand.w-full { border-radius:9999px !important; box-shadow:0 6px 14px -6px color-mix(in srgb,var(--brand) 60%, transparent); }
+/* [DS] الحقول والنصوص داخل الأسلوب الجديد: ارفع ارتفاع الحقل الموحّد */
+html[data-ui="modern"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not(.ui-keep):not(.sq-keep),
+html[data-ui="modern"] select:not(.ui-keep):not(.sq-keep) { min-height:52px; }
+/* [DS] العنوان في جميع الصفحات: نفس الحجم والوزن */
+html[data-ui="modern"] .clr-title { font-weight:900 !important; font-size:1.375rem !important; }
+
+/* [DS] شريط رأس الصفحة بدون bg-gray-100 القديم: استبدل الزر الدائري الرمادي بزر أيقونة موحّد */
+html[data-ui="modern"] button[aria-label="رجوع"].bg-gray-100,
+html[data-ui="modern"] .sq-back { width:40px; height:40px; border-radius:9999px; background:var(--sq-field-bg); display:inline-flex; align-items:center; justify-content:center; }
+
+/* [DS] بطاقات شبكة الرئيسية بدون بطاقات: تباعد صغير موحّد */
+html[data-ui="modern"] .sq-grid-plain { gap:.25rem !important; }
+
+/* [DS] شاشة أكبر: كل الصفحات تحدّ بـ 640px في الوسط */
+@media (min-width: 768px) {
+  .sq-page, main > div, .max-w-screen-sm { max-width: 640px; margin-inline:auto; }
+}
+
+/* [DS] تصحيح: حافة أسفل الهيدر الحديث عند خلفية بلون المتجر */
+html[data-ui="modern"] .sq-header { box-shadow:0 2px 10px -6px rgba(0,0,0,.25); }
+
+/* [DS] الحاشية السفلية (الأزرار السفلية) لا تتغيّر بناءً على طلب المستخدم */
+
+/* ======================================================================
+   [DS-GLOBAL] توحيد أزرار الرجوع وأزرار الدوائر الرمادية في كل الصفحات
+   هذه القواعد تنطبق على الأسلوبين ولا تغيّر المنطق، فقط الشكل.
+   ====================================================================== */
+/* زر الرجوع في رؤوس الصفحات (كان p-2 bg-gray-100 rounded-full) */
+button.p-2.bg-gray-100.rounded-full { width:40px; height:40px; padding:0; display:inline-flex; align-items:center; justify-content:center; background:var(--sq-field-bg); color:var(--sq-text); border-radius:9999px; }
+/* زر التحديث في اللوحة */
+button.p-2.bg-gray-50.rounded-lg { width:40px; height:40px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:9999px; }
+
+/* عناوين h2 بشكل موحّد في كل مكان */
+h2.text-xl.font-bold.text-gray-800, h2.text-2xl.font-bold.text-gray-800 { font-weight:900; letter-spacing:-.01em; }
+
+/* زرّا الشراء/الإلغاء الكبيران بنفس الحجم والشكل */
+button.rounded-full.px-10.py-4 { padding:0 1.5rem; height:52px; font-size:.9375rem; min-width:7rem; }
+
+/* [DS] الأزرار العريضة bg-brand في كل الصفحات: شكل حبّة + ظل ناعم ثابت */
+button.bg-brand.w-full:not(.sq-keep) { border-radius:9999px !important; box-shadow:0 8px 18px -10px color-mix(in srgb,var(--brand) 60%, transparent); min-height:48px; }
+button.w-full.bg-\[var\(--brand\)\]:not(.sq-keep) { border-radius:9999px !important; min-height:48px; }
+
+/* [DS] حقول النماذج العامة (input/select/textarea) في كل الصفحات نصّ عربي مبطَّن منتظم */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not(.sq-keep):not(.ui-keep),
+select:not(.sq-keep):not(.ui-keep) { min-height:44px; }
+
+/* [DS-MODERN] الأسلوب الجديد: اصبغ كل الأزرار الملوّنة بشكل حبّة ثابت */
+html[data-ui="modern"] button.rounded-lg:not(.sq-keep),
+html[data-ui="modern"] button.rounded-xl:not(.sq-keep) { border-radius:9999px !important; }
+/* اجعل البطاقات في الأسلوب الجديد ذات زوايا أوسع */
+html[data-ui="modern"] .bg-white.rounded-lg, html[data-ui="modern"] .bg-white.rounded-xl { border-radius:1rem !important; }
+html[data-ui="modern"] .bg-gray-50.rounded-lg { border-radius:9999px !important; }
+
+/* [DS-MODERN] حقول التاريخ والاختيارات السفلية بنفس ارتفاع أزرار الحبّة */
+html[data-ui="modern"] input[type="date"] { min-height:52px; }
+
+/* [DS-MODERN] العنوان في كل صفحة يظهر أعلى اليمين بالترتيب الثابت */
+html[data-ui="modern"] .sq-pagebar h2 { font-size:1.5rem; }
