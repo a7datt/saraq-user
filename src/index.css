@@ -903,3 +903,51 @@ nav.fixed.bottom-0 > button span.text-\[10px\] { font-size: 11px; font-weight: 7
    [BUGFIX] مع الـ data-ui=modern: زيادة الـ gap في شبكة الأقسام تمنع التقارب
    ====================================================================== */
 html[data-ui="modern"] .grid.grid-cols-3, html[data-ui="modern"] .grid.sm\:grid-cols-4 { row-gap: 1.25rem !important; }
+
+/* ======================================================================
+   [DS-POLISH] جولة إصلاحات متفرقة بعد مراجعة الصفحات
+   ====================================================================== */
+
+/* [BUGFIX] الأزرار السفلية في وضع "modern": العنصر المختار له دائرة ملوّنة
+   كبيرة ممدودة — نحافظ على ذلك لكن نضمن ألّا يخرج النص */
+nav.fixed.bottom-0 > button > div.relative { min-height: 44px; }
+
+/* [DS-SAFE] أزرار p-1 و p-2 المستخدمة في رأس الصفحات تحتاج حد أدنى للمس (أقل 36px) */
+button.p-1, button.p-2 { min-width: 36px; min-height: 36px; }
+
+/* [DS-SAFE] الإفلات من الشكل الحبّة لبطاقات input[type=date]:
+   تبقى بحجم الأصلي، ولكن شكل الحبّة فقط */
+input[type="date"] { padding: 0 1rem !important; }
+
+/* [DS-SCROLLBAR] إخفاء شريط التمرير الأفقي في قوائم الفلاتر */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+
+/* [DS-FOCUS] إبراز العناصر عند التنقل بـ Tab (إمكانية وصول) */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { 
+  outline: 2px solid var(--brand); outline-offset: 2px; 
+}
+
+/* [DS-MODAL] جميع النوافذ المنبثقة: زوايا 1rem، ظل قوي، خلفية داكنة */
+.modal, dialog, [role="dialog"] { border-radius: 1rem !important; }
+
+/* [DS-PRINT] الطباعة: إخفاء الأزرار السفلية والهيدر */
+@media print { nav.fixed, header.fixed { display: none !important; } }
+
+/* [BUGFIX] الحقول التاريخ على الأسلوب الجديد لا تكون شفافة على خلفية داكنة */
+html[data-ui="modern"].dark input[type="date"] { color-scheme: dark; }
+
+/* [DS-RTL] ضمان الاتجاه العربي في كل الصفحات */
+html[lang="ar"] body { direction: rtl; }
+
+/* [DS-POLISH] العنوان الرئيسي في كل الصفحات الداخلية: هامش سفلي ثابت */
+.sq-pagebar { margin-top: 0.25rem; }
+
+/* ======================================================================
+   [DS-DESKTOP-GRID] على الكمبيوتر: أعمدة أكثر في البطاقات لتعبئة المساحة
+   ====================================================================== */
+@media (min-width: 1024px) {
+  /* إذا اختار الأدمن 3 أعمدة على الموبايل: على الكمبيوتر صيّرها 6 */
+  .sm\:grid-cols-3 { grid-template-columns: repeat(5, 1fr) !important; }
+  .sm\:grid-cols-4 { grid-template-columns: repeat(6, 1fr) !important; }
+}
