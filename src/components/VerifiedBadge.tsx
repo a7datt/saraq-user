@@ -15,7 +15,7 @@ export default function VerifiedBadge({ size = 16 }: { size?: number }) {
 export function UserNameBar({ user }: { user: { name?: string; identity_verified?: boolean } | null | undefined }) {
   if (!user?.name) return null;
   return (
-    <p className="text-sm font-bold text-gray-500 flex items-center gap-1 px-1">
+    <p className="text-sm font-bold text-gray-500 flex items-center gap-1 px-1 sq-hide-modern">
       {user.name}{user.identity_verified && <VerifiedBadge />}
     </p>
   );

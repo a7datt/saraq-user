@@ -757,3 +757,43 @@ html[data-ui="modern"] nav.fixed.bottom-0 { box-shadow: 0 -1px 10px -6px rgba(0,
 
 /* بطاقات الفئات/المنتجات في الأسلوب الجديد: حد لوني داكن */
 html[data-ui="modern"] .bg-white.rounded-lg.border.border-gray-100 { border-color: var(--sq-card-br) !important; }
+
+/* ======================================================================
+   [DS-MODERN-DRAWER] شكل القائمة الجانبية بالأسلوب الجديد (مطابقة للصورة)
+   ====================================================================== */
+html[data-ui="modern"] .drawer-bg { background: var(--sq-card-bg); }
+html[data-ui="modern"] .drawer-head { background: var(--sq-card-bg); color: var(--sq-text); }
+
+/* ======================================================================
+   [DS-MODERN-HOME] الرئيسية: شريط بحث كبير فوق الأقسام
+   ====================================================================== */
+html[data-ui="modern"] .ui-search { height: 56px; border-radius: 9999px; padding: 0 1.25rem; box-shadow: 0 4px 10px -8px rgba(0,0,0,.15); }
+html[data-ui="modern"] .ui-search input { font-size: 1rem; font-weight: 700; }
+
+/* ======================================================================
+   [DS-MODERN-WALLET-CHARGE] صفحة شحن طريقة معينة: الحقول دائرية، زر "تقديم الطلب" بعرض كامل
+   ====================================================================== */
+html[data-ui="modern"] button[class*="bg-brand"][class*="w-full"]:not(.sq-keep) { border-radius: 9999px !important; height: 52px; }
+html[data-ui="modern"] .wallet-amount-input { height: 64px !important; font-size: 1.5rem !important; font-weight: 900 !important; text-align: center !important; border-radius: 9999px !important; background: var(--sq-field-bg) !important; }
+
+/* ======================================================================
+   [DS-MODERN-ORDERS/PAYMENTS] فلاتر الحالة: حبّات خضراء ثابتة الحجم
+   ====================================================================== */
+html[data-ui="modern"] .filter-pill, html[data-ui="modern"] button[class*="rounded-full"][class*="bg-brand"] { min-height: 38px; }
+
+/* ======================================================================
+   [DS-MODERN-ORDER-DETAILS] صفوف تفاصيل الطلب الموحّدة (رمادية بزوايا 1rem)
+   ====================================================================== */
+html[data-ui="modern"] .bg-gray-50.rounded-xl { border-radius: 1rem !important; }
+html[data-ui="modern"] .border-dashed { border-style: dashed; }
+
+/* ======================================================================
+   [DS-MODERN-CATEGORY-GRID] شبكة الأقسام: اسم القسم أسفلها بخط عريض بدون تظليل
+   ====================================================================== */
+html[data-ui="modern"] .text-cat-name, html[data-ui="modern"] .text-sub-name, html[data-ui="modern"] .text-subsub-name, html[data-ui="modern"] .text-prod-name { font-weight: 800; text-align: center; }
+
+/* ======================================================================
+   [DS-MODERN-CHECKOUT] نافذة الشراء: البطاقة البيضاء بزوايا كبيرة + حقول دائرية
+   ====================================================================== */
+html[data-ui="modern"] .checkout-card { border-radius: 1.5rem !important; }
+
