@@ -310,7 +310,7 @@ interface GatewayConfig {
   api_secret?: string; // decrypted, in-memory only (Binance only)
   is_active: boolean;
   max_age_minutes: number; // 0 = بلا حد زمني (يقبل أي عملية قديمة) — يُستخدم أيضاً كـ"مدة صلاحية الفاتورة بالدقائق" عندما verification_mode = 'invoices'
-  verification_mode: "transactions" | "invoices" | "webhook"; // متاح لكل البوابات عدا Binance
+  verification_mode: "transactions" | "invoices" | "webhook"; // جميع البوابات تدعم invoices عبر sybclint (Binance ضمناً عبر payId)
 }
 
 // جزء المسار الذي يحدد نوع المحفظة في /v1/wallets/{type}/... لدى sybclint (apis-shamcash.com) —
@@ -328,6 +328,7 @@ const SYBCLINT_WALLET_PATH: Partial<Record<GatewayCode, string>> = {
 const INVOICE_ELIGIBLE_METHOD_TYPES: Record<string, GatewayCode> = {
   shamcash: "shamcash",
   syriatel: "syriatelcash",
+  binance: "binance",
   crypto_usdt_trc20: "crypto_usdt_trc20",
   crypto_usdt_bep20: "crypto_usdt_bep20",
 };
@@ -588,6 +589,7 @@ async function verifyCryptoTx(network: "trc20" | "bep20", txNumber: string, wall
 const INVOICE_ALLOWED_CURRENCIES: Partial<Record<GatewayCode, readonly string[]>> = {
   shamcash: ["SYP", "USD"],
   syriatelcash: ["SYP"],
+  binance: ["USD"],
   crypto_usdt_trc20: ["USD"],
   crypto_usdt_bep20: ["USD"],
 };
@@ -595,7 +597,7 @@ const INVOICE_ALLOWED_CURRENCIES: Partial<Record<GatewayCode, readonly string[]>
 /** يحوّل العملة الداخلية (SYP/USD) إلى الصيغة التي يتوقعها الـ API فعلياً لكل بوابة (USDT لمحافظ العملات الرقمية) */
 function apiInvoiceCurrencyFor(gatewayCode: GatewayCode, internalCurrency: string): string {
   const upper = String(internalCurrency || "").toUpperCase();
-  if ((gatewayCode === "crypto_usdt_trc20" || gatewayCode === "crypto_usdt_bep20") && upper === "USD") return "USDT";
+  if ((gatewayCode === "crypto_usdt_trc20" || gatewayCode === "crypto_usdt_bep20" || gatewayCode === "binance") && upper === "USD") return "USDT";
   return upper;
 }
 
@@ -5064,7 +5066,7 @@ async function startServer() {
       if (gatewayCode === "syriatelcash") {
         if (!isSyp) return res.status(422).json({ error: `طريقة الدفع هذه (سيرياتيل كاش) تقبل فقط عملة الليرة السورية (ل.س). العملة الحالية "${walletCurrency.name}" غير مسموحة.` });
         invoiceCurrency = "SYP";
-      } else if (gatewayCode === "crypto_usdt_trc20" || gatewayCode === "crypto_usdt_bep20") {
+      } else if (gatewayCode === "crypto_usdt_trc20" || gatewayCode === "crypto_usdt_bep20" || gatewayCode === "binance") {
         if (!isUsd) return res.status(422).json({ error: `طريقة الدفع هذه تقبل فقط الدولار ($) كمكافئ لـ USDT. العملة الحالية "${walletCurrency.name}" غير مسموحة.` });
         invoiceCurrency = "USD";
       } else {
