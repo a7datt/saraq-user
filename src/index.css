@@ -830,8 +830,9 @@ html[data-ui="modern"] form button.w-full { border-radius: 9999px !important; mi
 /* [DS-MODERN] تحسين فواصل الأقسام داخل القائمة الجانبية: لا حواجز */
 html[data-ui="modern"] .drawer-divider { display: none !important; }
 
-/* [DS-MODERN] أزرار حذف/مسح/إلغاء عامة بإطار أحمر موحّد */
-html[data-ui="modern"] button[class*="border-red"]:not(.sq-keep) { border-radius: 9999px !important; min-height: 44px; }
+/* [DS-MODERN] أزرار حذف/مسح/إلغاء عامة بإطار أحمر موحّد (border-2 + border-red مع نص أحمر) */
+html[data-ui="modern"] button.border-2[class*="border-red-400"]:not(.sq-keep),
+html[data-ui="modern"] button.border-2[class*="border-red-500"]:not(.sq-keep) { border-radius: 9999px !important; min-height: 44px; }
 
 /* [DS-MODERN] بطاقات الفلترة بحاجة إلى حد أدنى من العرض */
 html[data-ui="modern"] .filter-pill { min-width: 90px; }
