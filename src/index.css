@@ -838,3 +838,41 @@ main { padding-top: 5rem; }
 
 /* ===== [DS-MODERN] اسم المتجر في هيدر الأسلوب الجديد: حجم موحد ===== */
 html[data-ui="modern"] .sq-header > span { font-size: 1.125rem; }
+
+/* ======================================================================
+   [DS-DESKTOP] عرض شاشة الكمبيوتر: كان الموقع محصوراً 640px في الوسط فيصبح
+   بأطراف فارغة طويلة. نجعل الحاوية أعرض ونضيف هامشاً ليتنفّس.
+   ====================================================================== */
+@media (min-width: 768px) {
+  .sq-page, main > div { max-width: 820px; margin-inline: auto; }
+}
+@media (min-width: 1024px) {
+  .sq-page, main > div { max-width: 1000px; }
+  /* الهيدر يبقى بعرض كامل، لكن محتواه بنفس العرض المحدود */
+  .sq-header { padding-left: calc((100vw - 1000px) / 2 + 1rem) !important; padding-right: calc((100vw - 1000px) / 2 + 1rem) !important; }
+  /* الأزرار السفلية تبقى بعرض كامل، لكن محتواها بنفس العرض المحدود */
+  nav.fixed.bottom-0 { max-width: 1000px; left: 50% !important; right: auto !important; transform: translateX(-50%); border-radius: 1rem 1rem 0 0; }
+  /* شبكة بطاقات طرق الدفع: عمودين على الشاشة الصغيرة، أربعة على الكمبيوتر */
+  html[data-ui="modern"] .grid.grid-cols-4 > * { min-width: 0; }
+}
+@media (min-width: 1280px) {
+  .sq-page, main > div { max-width: 1120px; }
+  .sq-header { padding-left: calc((100vw - 1120px) / 2 + 1rem) !important; padding-right: calc((100vw - 1120px) / 2 + 1rem) !important; }
+  nav.fixed.bottom-0 { max-width: 1120px; }
+}
+
+/* ======================================================================
+   [DS-DESKTOP-FIX] بطاقات الفلترة في صفحة دفعاتي/طلباتي: عدم انكسارها خارج الشاشة
+   ====================================================================== */
+@media (min-width: 768px) {
+  /* بطاقات الرصيد الثلاث: تتوسّع لتملأ الصف بدل التمرير */
+  html[data-ui="modern"] .wallet-cards-scroll, 
+  html[data-ui="modern"] div.flex.gap-3.overflow-x-auto { overflow-x: visible !important; }
+  html[data-ui="modern"] .wallet-cards-scroll > div, 
+  html[data-ui="modern"] div.flex.gap-3.overflow-x-auto > div { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; }
+}
+
+/* ======================================================================
+   [DS-MODERN-VOUCHER-CARD] بطاقة كود الشحن: بشكل حبّة أخضر ممتلئ
+   ====================================================================== */
+html[data-ui="modern"] button.bg-brand.rounded-full.py-4.px-5 { box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--brand) 70%, transparent) !important; }

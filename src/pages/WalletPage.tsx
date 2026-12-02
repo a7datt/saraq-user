@@ -1290,17 +1290,37 @@ const WalletChargeView: React.FC<WalletChargeViewProps> = React.memo(({
       <h2 className="text-2xl font-bold text-gray-800 mb-1 clr-title">{document.documentElement.getAttribute("data-ui") === "modern" ? "إضافة رصيد" : "شحن الرصيد"}</h2>
 
       {/* بطاقة استرداد كود الرصيد */}
-      <button onClick={() => setView({ type: "voucher_redeem" })}
-        className="w-full bg-gradient-to-r from-brand to-brand-soft p-5 rounded-lg ui-voucher-card text-white shadow-lg shadow-brand-soft flex items-center justify-between active:scale-[0.98] transition-transform">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center shrink-0"><Ticket size={26} /></div>
-          <div className="text-right">
-            <h3 className="font-bold text-base">استرداد كود رصيد</h3>
-            <p className="text-white/80 text-[11px]">اشحن رصيدك عبر الأكواد والقسائم</p>
-          </div>
-        </div>
-        <ChevronRight size={22} className="text-white/60 shrink-0" />
-      </button>
+      {(() => {
+        const modern = typeof document !== "undefined" && document.documentElement.getAttribute("data-ui") === "modern";
+        const storeName = (appearance as any)?.store_name || "Saraqib";
+        return (
+          <button onClick={() => setView({ type: "voucher_redeem" })}
+            className={`w-full text-white ${modern ? "bg-brand rounded-full py-4 px-5 flex items-center justify-between shadow-md" : "bg-gradient-to-r from-brand to-brand-soft p-5 rounded-lg ui-voucher-card shadow-lg shadow-brand-soft flex items-center justify-between"} active:scale-[0.98] transition-transform`}>
+            {modern ? (
+              <>
+                <div className="flex-1 text-right pr-1">
+                  <h3 className="font-black text-sm">{`كود شحن ${storeName}`}</h3>
+                  <p className="text-white/80 text-[11px] mt-0.5 font-bold">إدخال كود الشحن</p>
+                </div>
+                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center shrink-0 mr-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center shrink-0"><Ticket size={26} /></div>
+                  <div className="text-right">
+                    <h3 className="font-bold text-base">استرداد كود رصيد</h3>
+                    <p className="text-white/80 text-[11px]">اشحن رصيدك عبر الأكواد والقسائم</p>
+                  </div>
+                </div>
+                <ChevronRight size={22} className="text-white/60 shrink-0" />
+              </>
+            )}
+          </button>
+        );
+      })()}
 
       {/* طرق الشحن المباشر */}
       <div className="space-y-3">
