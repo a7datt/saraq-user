@@ -854,7 +854,7 @@ const PROVIDER_CACHE_TTL = 60_000;
  * جلب بيانات مزود من DB مع cache وفك تشفير التوكن
  */
 async function getProvider(providerId: number): Promise<{
-  id: number; name: string; base_url: string; api_token: string; order_method?: "GET" | "POST"; provider_type: "standard" | "megaapi"
+  id: number; name: string; base_url: string; api_token: string; order_method?: "GET" | "POST"; provider_type: "standard" | "megaapi" | "canboso"
 } | null> {
   const cached = _providerCache.get(providerId);
   if (cached && Date.now() - cached.ts < PROVIDER_CACHE_TTL) {
@@ -881,7 +881,7 @@ async function getProvider(providerId: number): Promise<{
     base_url: (data.base_url || "").replace(/\/$/, ""),
     api_token: token,
     order_method: orderMethod,
-    provider_type: (data.provider_type === "megaapi" ? "megaapi" : "standard") as "standard" | "megaapi",
+    provider_type: (data.provider_type === "megaapi" ? "megaapi" : data.provider_type === "canboso" ? "canboso" : "standard") as "standard" | "megaapi" | "canboso",
   };
   _providerCache.set(providerId, { data: result, ts: Date.now() });
   return result;
@@ -1222,6 +1222,74 @@ async function megaApiCheckOrderByUuid(base_url: string, api_token: string, uuid
       notes: Array.isArray(order.notes) ? order.notes : [],
       price: order.amount,
       created_at: order.created_at,
+    }]
+  };
+}
+
+// ============ Canboso Buyer API (canboso.com) ============
+// Auth: Authorization: Bearer <buyer_key>. Purchase also requires `key` in body.
+// Base path: /api/v2/telegram-buyer
+async function canbosoFetch(base_url: string, buyer_key: string, path: string, init?: RequestInit): Promise<any> {
+  const url = `${base_url.replace(/\/$/, "")}${path}`;
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      "Authorization": `Bearer ${buyer_key}`,
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      ...(init?.headers || {}),
+    },
+  });
+  const text = await res.text();
+  try { return { httpStatus: res.status, ...JSON.parse(text) }; } catch { return { httpStatus: res.status, success: false, message: text }; }
+}
+
+async function canbosoGetBalance(base_url: string, buyer_key: string): Promise<any> {
+  return canbosoFetch(base_url, buyer_key, "/api/v2/telegram-buyer/balance");
+}
+
+async function canbosoListProducts(base_url: string, buyer_key: string): Promise<any> {
+  return canbosoFetch(base_url, buyer_key, "/api/v2/telegram-buyer/products");
+}
+
+async function canbosoCreateOrder(
+  base_url: string, buyer_key: string, productId: string, qty: number,
+  extraFields: Record<string, any>
+): Promise<any> {
+  const body: Record<string, any> = {
+    key: buyer_key,
+    product_id: productId,
+    quantity: qty,
+  };
+  if (extraFields.customer_email) body.customer_email = extraFields.customer_email;
+  if (extraFields.customer_accounts) body.customer_accounts = extraFields.customer_accounts;
+  if (extraFields.slot_months) body.slot_months = extraFields.slot_months;
+  console.log(`[CANBOSO] Purchase: product_id=${productId}, qty=${qty}`);
+  const res = await canbosoFetch(base_url, buyer_key, "/api/v2/telegram-buyer/purchase", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  console.log(`[CANBOSO] Purchase response: http=${res.httpStatus} success=${res.success}`);
+  return res;
+}
+
+async function canbosoCheckOrder(base_url: string, buyer_key: string, orderCode: string): Promise<any> {
+  // No single-order endpoint — list orders and filter by orderCode
+  const res = await canbosoFetch(base_url, buyer_key, "/api/v2/telegram-buyer/orders");
+  if (!res?.success || !Array.isArray(res?.orders)) return { status: "ERROR", data: [] };
+  const o = res.orders.find((x: any) => String(x.orderCode) === String(orderCode));
+  if (!o) return { status: "OK", data: [] };
+  const statusMap: Record<string, string> = { completed: "completed", delivered: "completed", failed: "failed", refunded: "cancelled", pending: "processing", processing: "processing" };
+  const mapped = statusMap[String(o.status || "").toLowerCase()] || o.status || "processing";
+  return {
+    status: "OK",
+    data: [{
+      order_id: o.orderCode,
+      status: mapped,
+      replay_api: [],
+      notes: [],
+      price: o.payment?.amount,
+      created_at: o.createdAt,
     }]
   };
 }
@@ -4183,7 +4251,38 @@ async function startServer() {
         const providerExtraParams = buildProviderExtraParams(product, extraData);
         console.log(`[PROVIDER:${provider.name}] Creating order: ext_id=${product.external_id}, qty=${qty}, playerId="${playerId}", type=${provider.provider_type}, extraParams=${JSON.stringify(providerExtraParams)}, uuid=${ahminixOrderUuid}`);
 
-        if (provider.provider_type === "megaapi") {
+        if (provider.provider_type === "canboso") {
+          const extraFields: Record<string, any> = {};
+          // Try to map playerId / extraData to canboso fields
+          if (extraData?.customer_email || extraData?.email) extraFields.customer_email = extraData.customer_email || extraData.email;
+          if (playerId && playerId.trim()) extraFields.customer_accounts = [playerId.trim()];
+          else if (Array.isArray(extraData?.customer_accounts)) extraFields.customer_accounts = extraData.customer_accounts;
+          if (extraData?.slot_months) extraFields.slot_months = Number(extraData.slot_months);
+          const cbRes = await canbosoCreateOrder(
+            provider.base_url,
+            provider.api_token,
+            String(product.external_id).trim(),
+            qty,
+            extraFields
+          );
+          const isCbSuccess = cbRes?.success === true && cbRes?.order?.orderCode;
+          if (!isCbSuccess) {
+            const errMsg = cbRes?.message || "فشل الطلب لدى المورد";
+            console.error(`[PROVIDER:${provider.name}] (canboso) Order failed:`, JSON.stringify(cbRes));
+            if (isCustomerInputProviderError(0, errMsg)) {
+              await refundReservedBalance();
+              return { ok: false, statusCode: 400, error: `فشل الطلب: ${errMsg}`, details: cbRes };
+            }
+            providerOrderFailed = true;
+            providerFailReason = errMsg;
+          }
+          if (!providerOrderFailed) {
+            ahminixOrderId = String(cbRes.order.orderCode);
+            ahminixOrderStatus = cbRes.order.status || "processing";
+            ahminixReplayApi = Array.isArray(cbRes?.delivery?.codes) ? cbRes.delivery.codes : [];
+            console.log(`[PROVIDER:${provider.name}] (canboso) Order created: id=${ahminixOrderId}, status=${ahminixOrderStatus}`);
+          }
+        } else if (provider.provider_type === "megaapi") {
           const megaFields = buildMegaApiOrderFields(product, { ...extraData, playerId });
           const megaRes = await megaApiCreateOrder(
             provider.base_url,
@@ -4791,7 +4890,9 @@ async function startServer() {
       // دالة الجلب مع fallback UUID → numeric
       const doCheck = async () => {
         let r: any = null;
-        if (providerForCheck.provider_type === "megaapi") {
+        if (providerForCheck.provider_type === "canboso") {
+          if (ahminixId) r = await canbosoCheckOrder(providerForCheck.base_url, providerForCheck.api_token, ahminixId);
+        } else if (providerForCheck.provider_type === "megaapi") {
           if (ahminixUuid) {
             r = await megaApiCheckOrderByUuid(providerForCheck.base_url, providerForCheck.api_token, ahminixUuid);
             if (!r?.data?.[0]) r = null;
@@ -6891,7 +6992,9 @@ ${userContext}
           // دالة الجلب مع fallback
           const doCheck = async () => {
             let r: any = null;
-            if (autoProvider.provider_type === "megaapi") {
+            if (autoProvider.provider_type === "canboso") {
+              if (ahminixId) r = await canbosoCheckOrder(autoProvider.base_url, autoProvider.api_token, ahminixId);
+            } else if (autoProvider.provider_type === "megaapi") {
               if (ahminixUuid) {
                 r = await megaApiCheckOrderByUuid(autoProvider.base_url, autoProvider.api_token, ahminixUuid);
                 if (!r?.data?.[0]) r = null;
