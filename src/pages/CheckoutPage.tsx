@@ -633,13 +633,14 @@ const CheckoutPage = ({
             <button
               disabled={loading || !!qtyError}
               onClick={handlePurchase}
-              className={`${theme.bgLight} ${theme.text} font-bold text-base px-10 py-4 rounded-full disabled:opacity-50 active:scale-95 transition-transform`}
+              className={`${document.documentElement.getAttribute("data-ui") === "modern" ? "bg-brand flex-1 shadow-md" : `${theme.bgLight} ${theme.text} px-10`} font-bold text-base py-4 rounded-full disabled:opacity-50 active:scale-95 transition-transform`}
+              style={document.documentElement.getAttribute("data-ui") === "modern" ? { color: "var(--brand-contrast, #fff)" } : undefined}
             >
               {loading ? "جاري الشراء..." : "شراء"}
             </button>
             <button
               onClick={navigateBack}
-              className="border-2 border-red-400/60 text-red-400 font-bold text-base px-10 py-4 rounded-full active:scale-95 transition-transform"
+              className={`border-2 border-red-400/60 text-red-400 font-bold text-base py-4 rounded-full active:scale-95 transition-transform ${document.documentElement.getAttribute("data-ui") === "modern" ? "flex-1" : "px-10"}`}
             >
               إلغاء
             </button>

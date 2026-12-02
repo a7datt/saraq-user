@@ -8,7 +8,7 @@ interface Props {
   onSupport: () => void;
 }
 
-const KINDS: Record<string, { label: string; icon: React.ReactNode; bg: string }> = {
+export const SOCIAL_KINDS: Record<string, { label: string; icon: React.ReactNode; bg: string }> = {
   facebook: { label: "فيسبوك", icon: <Facebook size={18} />, bg: "#1877f2" },
   instagram: { label: "إنستغرام", icon: <Instagram size={18} />, bg: "#d62976" },
   telegram: { label: "تيليجرام", icon: <Send size={18} />, bg: "#229ed9" },
@@ -51,7 +51,7 @@ export default function FloatingContact({ appearance, whatsappLink, onSupport }:
             <span className="w-8 h-8 rounded-full flex items-center justify-center text-white" style={{ background: "#25d366" }}><MessageCircle size={18} /></span>واتساب
           </a>
           {links.map((l, i) => {
-            const k = KINDS[l.kind] || KINDS.other;
+            const k = SOCIAL_KINDS[l.kind] || SOCIAL_KINDS.other;
             return (
               <a key={i} href={l.url} target="_blank" rel="noopener noreferrer nofollow" onClick={() => setOpen(false)}
                 className="flex items-center gap-2 bg-white text-gray-800 rounded-full pl-1 pr-3 py-1 shadow-lg text-[11px] font-bold">

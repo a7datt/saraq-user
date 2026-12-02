@@ -117,7 +117,7 @@ import HomePage from "./pages/HomePage";
 import EntryPopupModal from "./components/EntryPopupModal";
 import GooglePhoneGateModal from "./components/GooglePhoneGateModal";
 import SubcategoriesPage from "./pages/SubcategoriesPage";
-import FloatingContact from "./components/FloatingContact";
+import FloatingContact, { SOCIAL_KINDS } from "./components/FloatingContact";
 import SubSubCategoriesPage from "./pages/SubSubCategoriesPage";
 import ProductsPage from "./pages/ProductsPage";
 import IdentityVerificationPage from "./pages/IdentityVerificationPage";
@@ -3083,6 +3083,16 @@ export default function App() {
                     </div>
                   </button>
                 </div>
+
+                {appearance.ui_style === "modern" && (
+                  <div className="flex items-center justify-center gap-4 py-3 flex-wrap px-4">
+                    <a href={whatsappLink} target="_blank" rel="noopener noreferrer" aria-label="واتساب" className="w-9 h-9 rounded-full flex items-center justify-center text-white" style={{ background: "#25d366" }}><MessageCircle size={18} /></a>
+                    {(Array.isArray(appearance.social_links) ? appearance.social_links : []).filter(l => l && /^https?:\/\//i.test(l.url)).map((l, i) => {
+                      const k = SOCIAL_KINDS[l.kind] || SOCIAL_KINDS.other;
+                      return <a key={i} href={l.url} target="_blank" rel="noopener noreferrer nofollow" aria-label={l.label || k.label} className="w-9 h-9 rounded-full flex items-center justify-center text-white" style={{ background: k.bg }}>{k.icon}</a>;
+                    })}
+                  </div>
+                )}
 
                 {deferredPrompt && (
                   <DrawerItem

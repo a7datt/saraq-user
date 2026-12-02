@@ -236,6 +236,7 @@ const PaymentsPage = ({ setView, transactions, orders = [], user, fmtPrice, paym
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showLedger, setShowLedger] = useState(false);
   const hasDateFilter = !!(dateFrom || dateTo);
+  const modernUi = typeof document !== "undefined" && document.documentElement.getAttribute("data-ui") === "modern";
   const [shareTx, setShareTx] = useState<{ title: string; rows: OrderShareRow[]; txId: number } | null>(null);
 
   const counts = useMemo(() => ({
@@ -290,6 +291,58 @@ const PaymentsPage = ({ setView, transactions, orders = [], user, fmtPrice, paym
         </button>
       </div>
 
+      {modernUi && (<>
+        {/* [UI-MODERN] ثلاث بطاقات ملوّنة قابلة للتمرير: الرصيد / المشتريات / الوارد */}
+        <div className="flex gap-3 overflow-x-auto -mx-4 px-4 pb-1" style={{ scrollbarWidth: "none" }}>
+          {[
+            { label: "رصيدك الحالي", val: balance, bg: "#46b755" },
+            { label: "إجمالي مشتريات", val: totalPurchases, bg: "#e2364a" },
+            { label: "إجمالي الوارد", val: totalIn, bg: "#9c27b0" },
+          ].map(c => (
+            <div key={c.label} className="shrink-0 w-[44%] min-w-[150px] rounded-lg py-6 text-center text-white shadow-md" style={{ background: c.bg }}>
+              <p className="font-black text-lg" dir="ltr">{money(c.val)}</p>
+              <p className="font-bold text-base mt-3">{c.label}</p>
+            </div>
+          ))}
+        </div>
+        {/* فترة التاريخ */}
+        <div className="flex items-center gap-3">
+          <label className="flex-1 relative">
+            <span className="absolute -top-2 right-4 px-1 text-[10px] bg-white text-gray-500 z-10 rounded">من</span>
+            <input type="date" value={dateFrom} max={dateTo || undefined} onChange={e => { setDateFrom(e.target.value); setExpandedId(null); }}
+              className="ui-keep w-full bg-transparent border rounded-full px-4 py-3 text-sm text-center outline-none" style={{ borderColor: "var(--brand)", borderRadius: 9999, background: "var(--ui-field)" }} />
+          </label>
+          <label className="flex-1 relative">
+            <span className="absolute -top-2 right-4 px-1 text-[10px] bg-white text-gray-500 z-10 rounded">إلى</span>
+            <input type="date" value={dateTo} min={dateFrom || undefined} onChange={e => { setDateTo(e.target.value); setExpandedId(null); }}
+              className="ui-keep w-full bg-transparent border rounded-full px-4 py-3 text-sm text-center outline-none" style={{ borderColor: "var(--brand)", borderRadius: 9999, background: "var(--ui-field)" }} />
+          </label>
+          <button onClick={hasDateFilter ? clearDateFilter : undefined} className="w-12 h-12 rounded-full flex items-center justify-center shadow-md shrink-0 active:scale-95" style={{ background: "var(--brand)", color: "var(--brand-contrast, #fff)" }} aria-label={hasDateFilter ? "مسح الفترة" : "بحث"}>
+            {hasDateFilter ? <X size={20} /> : <CalendarDays size={20} />}
+          </button>
+        </div>
+        {/* فلاتر الحالة (حبّات خضراء بعدّاد) */}
+        <div className="flex flex-wrap gap-2.5">
+          {[...filters].reverse().map(f => {
+            const active = statusFilter === f.key;
+            return (
+              <button key={f.key} onClick={() => { setStatusFilter(f.key); setExpandedId(null); }}
+                className="flex items-center gap-2 rounded-full px-3 py-2 text-xs font-black active:scale-95 transition-all"
+                style={{ background: "var(--brand)", color: "var(--brand-contrast, #fff)", opacity: active ? 1 : 0.8, boxShadow: active ? "inset 0 0 0 2px rgba(0,0,0,.18)" : undefined }}>
+                <span className="w-7 h-5 rounded-full bg-white/25 flex items-center justify-center text-[11px]">{counts[f.key]}</span>
+                {f.key === 'all' ? 'الكل' : f.label}
+              </button>
+            );
+          })}
+        </div>
+        <div>
+          <span className="inline-block rounded-full px-5 py-2 text-sm font-bold border" style={{ color: "#f59e0b", borderColor: "#f59e0b" }} dir="ltr">
+            {money(filteredTransactions.reduce((a, t) => a + (Number(t.amount) || 0), 0))} : إجمالي
+          </span>
+        </div>
+      </>)}
+
+      {!modernUi && (<>
       {/* بطاقة الرصيد: الحالي + إجمالي المشتريات + الوارد */}
       <div className="rounded-2xl p-4 text-white shadow-md relative overflow-hidden" style={{ background: "var(--drawer-header, var(--brand))" }}>
         <div className="absolute -left-8 -top-8 w-32 h-32 rounded-full bg-white/10" />
@@ -339,8 +392,10 @@ const PaymentsPage = ({ setView, transactions, orders = [], user, fmtPrice, paym
         </button>
       </div>
 
+      </>)}
+
       {/* منتقي فترة التاريخ */}
-      {showDatePicker && (
+      {!modernUi && showDatePicker && (
         <div className="bg-white border border-gray-100 rounded-lg p-3 shadow-sm">
           <div className="flex items-center gap-2">
             <div className="flex-1 space-y-1">
