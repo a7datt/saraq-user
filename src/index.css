@@ -985,3 +985,37 @@ html[data-ui="modern"] button.bg-brand.rounded-full.py-4.px-5 > div[class*="w-12
    [DS-HEADER-POLISH] الهيدر الحديث: الشعار حجمه موحّد بلا هالة إضافية
    ====================================================================== */
 html[data-ui="modern"] .sq-header > :first-child { flex-shrink: 0; }
+
+/* ======================================================================
+   [BUGFIX] العنصر النشط في القائمة الجانبية في الوضع الليلي: أخضر خافت بدل الأبيض
+   ====================================================================== */
+html[data-ui="modern"].dark .ui-drawer-item.ui-active { 
+  background: color-mix(in srgb, var(--brand) 25%, #000) !important; 
+  border-color: color-mix(in srgb, var(--brand) 50%, #000) !important;
+  color: #fff !important;
+}
+html[data-ui="modern"].dark .ui-drawer-item { color: #e5e7eb !important; }
+
+/* ======================================================================
+   [BUGFIX] إصلاح نسب الصور عندما تكون صور الأقسام نفسها دائرية الشكل من المصدر:
+   نعطيها مربعاً داخلياً، والصورة تملأ بشكل صحيح.
+   ====================================================================== */
+.aspect-square > img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ======================================================================
+   [DS-POLISH] بطاقة الرصيد الثالثة (البنفسجية) في صفحة الدفعات على الكمبيوتر
+   مضمون أن تظهر كاملة، لا نصف
+   ====================================================================== */
+@media (min-width: 768px) {
+  html[data-ui="modern"] div.flex.gap-3.overflow-x-auto { overflow: visible !important; margin-right: 0 !important; margin-left: 0 !important; padding: 0 !important; }
+}
+
+/* ======================================================================
+   [DS-POLISH] ارتفاع ثابت لحاوية الصور داخل صفحات الأقسام: لا تنكسر
+   ====================================================================== */
+.grid > div > div.aspect-square, .grid > button > div.aspect-square { max-width: 100%; }
+
+/* ======================================================================
+   [DS-POLISH] التأكد من أن النصّ لا يظهر فوق الصورة
+   ====================================================================== */
+.text-cat-name, .text-sub-name, .text-subsub-name, .text-prod-name { margin-top: 0.5rem; }
